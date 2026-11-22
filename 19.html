@@ -71,7 +71,7 @@
 
         <p>用更形式化的语言描述：</p>
 
-        <pre><code># 残差向量量化（RVQ）的简化实现
+        <pre style="overflow-x:auto"><code># 残差向量量化（RVQ）的简化实现
 
 import numpy as np
 
@@ -126,7 +126,7 @@ class RVQ:
             <li><strong>非自回归（NAR）阶段：</strong>以文本、参考音频和AR阶段生成的第一层Token为条件，并行预测剩余的2-8层Token（细粒度Token，承载音色、韵律、环境声等细节）。因为后续层不需要严格的时序依赖，完全可以并行生成。</li>
         </ol>
 
-        <pre><code># VALL-E的两级生成架构（简化）
+        <pre style="overflow-x:auto"><code># VALL-E的两级生成架构（简化）
 
 class VALL_E:
     def __init__(self):
@@ -168,7 +168,8 @@ class VALL_E:
 
         <p>VALL-E到底能做什么，不能做什么？让我们来客观评估一下：</p>
 
-        <table>
+        <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
+<table>
             <thead>
                 <tr>
                     <th>能力维度</th>
@@ -209,6 +210,7 @@ class VALL_E:
                 </tr>
             </tbody>
         </table>
+</div>
 
         <p>其中，稳定性问题是最突出的。VALL-E在长文本（超过15秒）上容易出现"语无伦次"的情况——说着说着就变成无意义的音节重复。此外，由于自回归的误差累积，偶尔会出现整个句子都读错的问题。这些问题在后来的VALL-E 2中得到了部分改善。</p>
 
@@ -233,7 +235,8 @@ class VALL_E:
 
         <p>VALL-E发布后，开源社区迅速跟进，涌现出一系列实用的克隆工具：</p>
 
-        <table>
+        <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
+<table>
             <thead>
                 <tr>
                     <th>模型/工具</th>
@@ -275,6 +278,7 @@ class VALL_E:
                 </tr>
             </tbody>
         </table>
+</div>
 
         <p>值得特别说说<strong>GPT-SoVITS</strong>。它把强大的TTS技术包装成了一个带Web界面的、几乎"一键安装"的工具。你只需要上传一段30秒到几分钟的音频，再输入文本，就能合成该说话人的语音。对于中文内容创作者来说，这个工具极大地降低了AI配音的门槛。在B站、YouTube上，已经有大量使用GPT-SoVITS配音的视频——有些频道完全由AI声音运营，观众几乎察觉不到异常。</p>
 

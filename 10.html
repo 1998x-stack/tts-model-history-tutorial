@@ -55,7 +55,8 @@
 
         <p>我们先看一张RTF（Real-Time Factor）对比表，感受一下这场革命有多剧烈：</p>
 
-        <table>
+        <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
+<table>
             <thead>
                 <tr>
                     <th>声码器</th>
@@ -117,6 +118,7 @@
                 </tr>
             </tbody>
         </table>
+</div>
 
         <p>这个表的信息量很大。从WaveNet到MelGAN，速度提升了超过3万倍——从"生成1秒音频要2分钟"到"生成1秒音频只需要4毫秒"。而质量（MOS）只下降了不到0.3分。这是一个典型的"质量-速度权衡"优化故事。</p>
 
@@ -135,7 +137,7 @@
             <li><strong>子尺度生成（Subscale Generation）：</strong>不逐采样点生成，而是一次生成多个采样点。具体来说，模型预测的不是原始16kHz序列，而是经过"子尺度"重新排列的序列——例如一次生成5个点，但每个点的条件依赖范围被精心设计，保证因果性。</li>
         </ul>
 
-        <pre><code># WaveRNN子尺度生成示意
+        <pre style="overflow-x:auto"><code># WaveRNN子尺度生成示意
 # 原始音频: [x0, x1, x2, x3, x4, x5, x6, x7, ...]
 # 子尺度重排 (fold=4):
 #   stream 0: [x0, x4, x8, ...]
@@ -178,7 +180,7 @@
 
         <p>Parallel WaveGAN在MOS上达到了4.12，接近WaveNet的4.21，但速度是WaveNet的20000倍。这是第一次在保持高质量的同时实现极端加速。</p>
 
-        <pre><code># Parallel WaveGAN的损失函数
+        <pre style="overflow-x:auto"><code># Parallel WaveGAN的损失函数
 
 # 1. 频谱损失（STFT Loss）：多个FFT窗口上的L1距离
 L_stft = Σ_i ||S_i(x) - S_i(x_hat)||_1 + ||log S_i(x) - log S_i(x_hat)||_1
@@ -206,7 +208,7 @@ L_total = L_stft + λ_adv * L_adv + λ_fm * L_fm</code></pre>
 
         <p>为什么多周期判别器这么重要？因为语音信号有非常明显的周期结构——基频（F0）对应着声带的周期性振动。多周期判别器迫使生成器在这些周期结构上准确复现，从而显著提升音质。</p>
 
-        <pre><code># HiFi-GAN 多周期判别器（Multi-Period Discriminator）示意
+        <pre style="overflow-x:auto"><code># HiFi-GAN 多周期判别器（Multi-Period Discriminator）示意
 
 class MultiPeriodDiscriminator:
     def __init__(self, periods=[2, 3, 5, 7, 11]):
@@ -239,7 +241,7 @@ class MultiPeriodDiscriminator:
 
         <p>2022年底，NVIDIA发布了BigVGAN，可以看作是HiFi-GAN的"放大版"：用更大的模型、更多的训练数据、更精细的周期设计，获得了更好的泛化能力和更高的MOS。BigVGAN也引入了<strong>Anti-Aliased多周期判别器</strong>和<strong>Snake激活函数</strong>——一种周期性激活函数，天生适合建模音频信号的周期结构。</p>
 
-        <pre><code># Snake激活函数（BigVGAN的核心创新之一）
+        <pre style="overflow-x:auto"><code># Snake激活函数（BigVGAN的核心创新之一）
 # 公式: snake(x) = x + sin²(α * x) / α
 # 其中α是可学习的参数
 # 这个函数具有周期性，天然适合建模音频信号

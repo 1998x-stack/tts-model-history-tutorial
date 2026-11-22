@@ -59,7 +59,7 @@
 
         <p><strong>ONNX（Open Neural Network Exchange）</strong>是目前最流行的跨框架模型格式。它定义了一套标准化的算子集合，可以屏蔽PyTorch和TensorFlow之间的差异。导出过程如下：</p>
 
-        <pre><code>import torch
+        <pre style="overflow-x:auto"><code>import torch
 import torch.onnx
 
 class VITSModel(torch.nn.Module):
@@ -140,7 +140,7 @@ result = session.run(
 
         <p>在TTS领域，知识蒸馏通常这样操作：</p>
 
-        <pre><code># 知识蒸馏训练示意
+        <pre style="overflow-x:auto"><code># 知识蒸馏训练示意
 import torch.nn.functional as F
 
 def distillation_loss(student_output, teacher_output, ground_truth, alpha=0.5, T=4.0):
@@ -180,7 +180,7 @@ def distillation_loss(student_output, teacher_output, ground_truth, alpha=0.5, T
 
         <p>流式推理的核心策略是<strong>分块合成</strong>：将输入文本分成若干块（chunk），依次合成每一块，前一块合成完成后立即开始播放，同时并行合成后一块。用流水线的方式让"合成"和"播放"重叠起来，大幅降低用户感知到的延迟。</p>
 
-        <pre><code>class StreamingTTS:
+        <pre style="overflow-x:auto"><code>class StreamingTTS:
     """流式TTS推理示例"""
 
     def __init__(self, model, chunk_size=10):
@@ -219,7 +219,7 @@ def distillation_loss(student_output, teacher_output, ground_truth, alpha=0.5, T
 
         <p><strong>RTF（Real-Time Factor，实时率）</strong>是衡量TTS推理速度的最核心指标。它的计算公式非常简单：</p>
 
-        <pre><code># RTF = 合成用时 / 音频时长
+        <pre style="overflow-x:auto"><code># RTF = 合成用时 / 音频时长
 # RTF &lt; 1:  模型比"实时"快（可以用于实时场景）
 # RTF = 1:  模型等于"实时"速度
 # RTF &gt; 1:  模型比"实时"慢（不适合实时场景）
@@ -256,7 +256,8 @@ def measure_rtf(model, text, sample_rate=24000):
 
         <p>下面是对比几种主流优化技术的加速效果：</p>
 
-        <table>
+        <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
+<table>
             <thead>
                 <tr>
                     <th>优化技术</th>
@@ -304,6 +305,7 @@ def measure_rtf(model, text, sample_rate=24000):
                 </tr>
             </tbody>
         </table>
+</div>
 
         <div class="tip">
             <strong>工程建议：</strong>不要一股脑全用上所有优化——每一种优化都会带来额外的工程复杂度和潜在的质量风险。建议按照"先量后质"的顺序来做：先从损失最小的FP16开始，满足需求就停；不够再加TensorRT；还不够再考虑蒸馏；INT8量化作为最后手段。每加一层优化都要用AB测试验证质量是否在可接受范围内。

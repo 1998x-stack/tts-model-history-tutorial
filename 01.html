@@ -7,9 +7,10 @@
     <link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<a class="skip-link" href="#content">跳转至正文</a>
 <div class="double-border">
 <div class="container">
-    <div class="sidebar">
+    <nav class="sidebar" aria-label="课程目录">
         <h3>🤖 课程目录</h3>
         <ul class="chapter-list">
             <li><a href="01.html" class="active">第1章 课程导览：从机械到智能</a></li>
@@ -41,9 +42,10 @@
             <li><a href="27.html">第27章 2025-2026最新前沿</a></li>
             <li><a href="28.html">第28章 实战项目：构建个性化语音助手</a></li>
         </ul>
-    </div>
-    <div class="main-content">
-        <h2>第1章 课程导览：从机械到智能</h2>
+    </nav>
+    <main id="content" class="main-content">
+    <article>
+        <h1>第1章 课程导览：从机械到智能</h1>
 
         <p>大家好，我是你们的讲师。欢迎来到《TTS模型发展史：从共振峰到零样本克隆》这门课程！</p>
 
@@ -55,7 +57,36 @@
             <strong>核心洞察：</strong>TTS是连接文本世界与语音世界的桥梁。如果说NLP让机器"理解"文字，ASR让机器"听懂"语音，那么TTS就是让机器"开口说话"——它是人机交互的最后一块拼图，也是最具温度的技术之一。
         </div>
 
-        <h3>1.1 什么是TTS？</h3>
+        <figure>
+            <svg role="img" aria-labelledby="fig-pipe-title fig-pipe-desc" viewBox="0 0 820 190" xmlns="http://www.w3.org/2000/svg">
+                <title id="fig-pipe-title">经典 TTS 流水线的三个阶段</title>
+                <desc id="fig-pipe-desc">文本先经前端文本分析得到音素与韵律，再由声学模型生成梅尔频谱，最后由声码器还原为波形。</desc>
+                <rect width="820" height="190" rx="16" fill="#faf8ff" />
+                <g font-family="system-ui, 'PingFang SC', sans-serif" font-size="17" text-anchor="middle" fill="#1e1b4b">
+                    <rect x="20" y="58" width="140" height="66" rx="12" fill="#ede9fe" stroke="#8b5cf6" />
+                    <text x="90" y="97">输入文本</text>
+                    <rect x="228" y="58" width="174" height="66" rx="12" fill="#e0f2fe" stroke="#0ea5e9" />
+                    <text x="315" y="97">前端文本分析</text>
+                    <rect x="470" y="58" width="160" height="66" rx="12" fill="#fef9c3" stroke="#facc15" />
+                    <text x="550" y="97">声学模型</text>
+                    <rect x="698" y="58" width="102" height="66" rx="12" fill="#dcfce7" stroke="#22c55e" />
+                    <text x="749" y="97">波形</text>
+                </g>
+                <g stroke="#6d28d9" stroke-width="3" fill="none" marker-end="url(#fig-pipe-arrow)">
+                    <path d="M162 91 H224" />
+                    <path d="M404 91 H466" />
+                    <path d="M632 91 H694" />
+                </g>
+                <defs><marker id="fig-pipe-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6d28d9" /></marker></defs>
+                <g font-family="system-ui, 'PingFang SC', sans-serif" font-size="12" text-anchor="middle" fill="#6b7280">
+                    <text x="315" y="142">音素 · 韵律</text>
+                    <text x="550" y="142">梅尔频谱</text>
+                </g>
+            </svg>
+            <figcaption>经典三段式 TTS 流水线：前端分析决定“读什么”，声学模型决定“怎么读”，声码器决定“听起来像不像人”。本图按经典流水线的模块分工绘制，用于说明结构关系，不是任何单一论文的原图。</figcaption>
+        </figure>
+
+        <h2>1.1 什么是TTS？</h2>
 
         <p>Text-to-Speech，顾名思义，就是将任意输入文本转换成自然语音的技术。一个经典的TTS系统通常包含三个核心阶段：</p>
 
@@ -67,7 +98,7 @@
 
         <p>我们可以用一段伪代码来直观感受这个流程：</p>
 
-        <pre><code># TTS系统的经典流水线
+        <pre style="overflow-x:auto"><code># TTS系统的经典流水线
 
 def tts(text):
     # 阶段1：前端文本分析
@@ -84,11 +115,12 @@ def tts(text):
 
         <p>TTS的应用场景远比我们想象的广泛。语音助手（Siri、小爱同学、天猫精灵）是最广为人知的应用；导航软件每天为全球数亿司机播报路况；短视频平台用AI配音让内容创作门槛大幅降低；视障人士借助屏幕阅读器"听"新闻和书籍；教育领域的语言学习App用TTS示范标准发音；客服机器人用自然语音取代冰冷的按键菜单。可以说，TTS已经渗透到了数字生活的每一个角落。</p>
 
-        <h3>1.2 TTS的五大代际纵览</h3>
+        <h2>1.2 TTS的五大代际纵览</h2>
 
         <p>从1980年代到今天，TTS技术经历了五个清晰的代际演进。每次代际更迭都伴随着核心技术的范式转移：</p>
 
-        <table>
+        <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
+<table>
             <thead>
                 <tr>
                     <th>代际</th>
@@ -136,6 +168,7 @@ def tts(text):
                 </tr>
             </tbody>
         </table>
+</div>
 
         <p>从上表可以看出一个清晰的趋势：MOS（Mean Opinion Score，平均意见得分，即人工听感评分）呈单调递增，从第一代的"机器感极强"到第五代的"难辨真伪"。有趣的是，第四代到第五代的MOS提升幅度看起来不大（约0.2-0.3分），但第五代带来了质的飞跃——<strong>零样本语音克隆</strong>和<strong>情感韵律控制</strong>，这是前四代技术完全无法做到的。</p>
 
@@ -143,7 +176,7 @@ def tts(text):
             <strong>小知识：</strong>MOS评分是TTS领域最经典的评测指标，通常由至少20名听评者在5分制（1=极差，5=极好）下盲听打分。人类原始录音的MOS通常在4.5-4.6之间。Tacotron 2在2017年取得了4.53的MOS，与人类录音的4.58仅差0.05分——这意味着在听感自然度上，机器已经基本追平了真人！
         </div>
 
-        <h3>1.3 为什么学习TTS发展史？</h3>
+        <h2>1.3 为什么学习TTS发展史？</h2>
 
         <p>也许你会问：TTS都这么成熟了，为什么还要回过头去学几十年前的老技术？直接学最新的VALL-E、CosyVoice不就行了吗？</p>
 
@@ -163,11 +196,12 @@ def tts(text):
 
         <p>此外，在工业界实际落地TTS系统时，你面临的选择远比论文里复杂。你的产品需要中英混合语音，但最新的模型可能只支持英文；你的设备是嵌入式的，跑不动大模型；你的预算有限，雇不起专业配音员——这些现实约束意味着你可能需要用"旧"技术搭配"新"技术来解决。只有对全貌有清晰认识，才能做出最务实的技术选型。</p>
 
-        <h3>1.4 本课程的学习路径</h3>
+        <h2>1.4 本课程的学习路径</h2>
 
         <p>本课程共28章，按照「历史演进 + 核心模块 + 实战应用」的逻辑组织为六个部分：</p>
 
-        <table>
+        <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
+<table>
             <thead>
                 <tr>
                     <th>部分</th>
@@ -208,6 +242,7 @@ def tts(text):
                 </tr>
             </tbody>
         </table>
+</div>
 
         <p>这份课程设计有三个原则：</p>
 
@@ -223,12 +258,23 @@ def tts(text):
 
         <p>好了，万里长征即将开始。从下一章开始，我们将先打好地基——学习语音信号是如何在计算机中被表示和处理的。只有理解了"声音的数字本质"，才能真正理解后面每一种合成技术的高明之处。下一章见！</p>
 
-        <div class="footer-nav">
+        <section aria-labelledby="refs-01">
+            <h2 id="refs-01">参考文献与出处</h2>
+            <ol class="refs">
+                <li>van den Oord et al. <em>WaveNet: A Generative Model for Raw Audio</em>. arXiv:1609.03499, 2016. <a href="https://arxiv.org/abs/1609.03499">arxiv.org/abs/1609.03499</a></li>
+                <li>Shen et al. <em>Natural TTS Synthesis by Conditioning WaveNet on Mel Spectrogram Predictions</em>（Tacotron 2）. arXiv:1712.05884, 2017. <a href="https://arxiv.org/abs/1712.05884">arxiv.org/abs/1712.05884</a></li>
+                <li>Wang et al. <em>Neural Codec Language Models are Zero-Shot Text to Speech Synthesizers</em>（VALL-E）. arXiv:2301.02111, 2023. <a href="https://arxiv.org/abs/2301.02111">arxiv.org/abs/2301.02111</a></li>
+            </ol>
+            <p>本章的代际划分与 MOS 区间属为讲解而做的教学归纳；Tacotron 2 的 4.53 与人类录音 4.58 取自所引 Tacotron 2 论文的 MOS 评测表。</p>
+        </section>
+
+        <nav class="footer-nav" aria-label="章节导航">
             <a href="javascript:void(0)">← 上一章</a>
             <a href="index.html">📖 返回目录</a>
             <a href="02.html">下一章 →</a>
-        </div>
-    </div>
+        </nav>
+    </article>
+    </main>
 </div>
 </div>
 </body>

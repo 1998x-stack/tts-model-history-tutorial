@@ -57,7 +57,7 @@
 
         <p>这个创新的意义在于：Mel频谱本身是人为设计的特征，它对语音信号做了大量约简（去掉了相位信息、压缩了频率分辨率）。这些约简在传统系统中是必要的（计算效率），但也丢失了大量细节。直接在波形潜空间中操作，相当于让模型看到了语音的"完整真相"，而不是一个打了马赛克的版本。</p>
 
-        <pre><code># 传统TTS流水线 vs LongCat-AudioDiT
+        <pre style="overflow-x:auto"><code># 传统TTS流水线 vs LongCat-AudioDiT
 #
 # 传统方式:
 # 文本 → 声学模型 → Mel频谱 (损失相位信息) → 声码器 → 波形
@@ -141,7 +141,7 @@ class LongCatAudioDiT:
 
         <p>SSM（状态空间模型）是Transformer的一种替代架构，由Mamba等模型率先在语言建模领域推广。SSM的核心优势是<strong>线性复杂度的长序列建模</strong>——Transformer的注意力机制在序列长度上是二次复杂度（O(n²)），而SSM是线性复杂度（O(n)）。对于语音合成这种需要处理超长序列（16kHz采样率下，1秒=16000个token）的任务，SSM的优势是巨大的。</p>
 
-        <pre><code># Transformer vs SSM 在语音序列建模上的对比
+        <pre style="overflow-x:auto"><code># Transformer vs SSM 在语音序列建模上的对比
 #
 # Transformer 自注意力:
 #   - 复杂度: O(n² · d)  其中n=序列长度, d=隐层维度
@@ -209,7 +209,7 @@ class TransformerAttention(nn.Module):
 
         <p>VoiceTTA的思路非常优雅。它把TTS模型的生成过程看作一个强化学习策略：每个时间步的韵律参数（语速、音高、音量）都是策略网络的一个动作。在推理时，给定一段参考音频（比如一段郭德纲的相声），VoiceTTA的GRPO算法会在不改变模型权重的前提下，快速搜索出一组最优的韵律前缀参数，让模型生成的语音在韵律上接近参考音频。</p>
 
-        <pre><code># VoiceTTA 测试时自适应流程示意
+        <pre style="overflow-x:auto"><code># VoiceTTA 测试时自适应流程示意
 #
 # 传统方式: 微调模型 → 需要数据 + 算力 + 时间
 # VoiceTTA: 推理时用RL动态优化韵律前缀 → 无需数据，秒级完成
@@ -245,7 +245,8 @@ def voice_tta_inference(model, text, reference_audio):
 
         <p>让我们用一个表把这些前沿工作放在一起看：</p>
 
-        <table>
+        <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
+<table>
             <thead>
                 <tr>
                     <th>模型</th>
@@ -299,6 +300,7 @@ def voice_tta_inference(model, text, reference_audio):
                 </tr>
             </tbody>
         </table>
+</div>
 
         <p>从这些工作中，我们可以提炼出2026年TTS的五大趋势：</p>
 

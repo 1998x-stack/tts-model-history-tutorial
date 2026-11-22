@@ -53,7 +53,8 @@
 
         <p>从1980年代的Klatt合成器到2016年的Merlin/DNN，TTS在这接近四十年的时间里经历了四次大的技术变革。让我们先用一张全面的对比表来鸟瞰这四代技术：</p>
 
-        <table>
+        <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
+<table>
             <thead>
                 <tr>
                     <th>维度</th>
@@ -150,6 +151,7 @@
                 </tr>
             </tbody>
         </table>
+</div>
 
         <p>这张表清晰地揭示了一个模式：<strong>TTS的前四十年发展，一直是在"自然度"和"可控性"之间的摇摆和平衡</strong>。共振峰合成最好控制但不自然；拼接合成最自然但最不灵活；HMM和DNN用统计参数的方式在这个天平上找到了新的平衡点。但无论是在天平上的哪一端，前深度学习时代的TTS都没有真正达到"与真人无异的自然度"——MOS始终在4.0以下徘徊。</p>
 
@@ -168,7 +170,7 @@
 
         <p>MOS的计算方法如下：</p>
 
-        <pre><code># MOS计算示例
+        <pre style="overflow-x:auto"><code># MOS计算示例
         import numpy as np
 
         # 假设有20名听评者对某个TTS系统的评分

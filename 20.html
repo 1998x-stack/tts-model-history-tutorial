@@ -69,7 +69,7 @@
 
         <p>CNF采用了一种完全不同的视角。它不再堆叠离散的变换层，而是把整个变换过程看作一个<strong>连续时间动态系统</strong>——也就是说，数据从一个初始分布到目标分布的变化过程，用一个常微分方程（ODE）来描述：</p>
 
-        <pre><code># 连续归一化流（CNF）的核心思想
+        <pre style="overflow-x:auto"><code># 连续归一化流（CNF）的核心思想
 
 # 从数据x₀到噪声x₁的连续变换路径
 # dx/dt = v(x, t)  其中v是向量场，由神经网络参数化
@@ -106,7 +106,7 @@ def sample_cnf(v_net, noise, num_steps=100):
             <li>网络只需要学习预测这个简单向量场——或者说，预测"噪声减去数据"的方向。</li>
         </ul>
 
-        <pre><code># 条件流匹配（CFM）损失函数的简化实现
+        <pre style="overflow-x:auto"><code># 条件流匹配（CFM）损失函数的简化实现
 
 import torch
 import torch.nn.functional as F
@@ -172,7 +172,7 @@ def flow_matching_loss(model, x0, condition):
 
         <p>F5-TTS的效果在Listeners测试中表现非常出色：在零样本语音克隆场景下，它的自然度和相似度都显著超过了VALL-E系列。而且由于采用了非自回归的流匹配方案，它不会出现VALL-E那类长文本重复崩溃的问题。</p>
 
-        <pre><code># F5-TTS的推理流程（简化）
+        <pre style="overflow-x:auto"><code># F5-TTS的推理流程（简化）
 
 class F5TTS:
     def __init__(self):
@@ -209,7 +209,8 @@ class F5TTS:
 
         <p>让我们用一张表格来对比TTS领域的三种主流生成范式：</p>
 
-        <table>
+        <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
+<table>
             <thead>
                 <tr>
                     <th>维度</th>
@@ -269,6 +270,7 @@ class F5TTS:
                 </tr>
             </tbody>
         </table>
+</div>
 
         <p>从这张表可以清楚地看到，流匹配在"训练简单+采样快+质量高"这三个维度的组合上找到了一个极佳的平衡点。它在训练阶段不需要复杂的噪声调度或损失加权，在推理阶段不需要多步迭代或蒸馏加速——这种双重优势使得它快速超越了扩散模型和自回归方案，成为2024年下半年以来TTS领域的主流选择。</p>
 

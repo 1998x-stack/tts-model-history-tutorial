@@ -85,7 +85,7 @@
 
         <p>MAS的核心思想是：<strong>在给定文本和波形的情况下，存在一个最优的对齐路径，使得隐变量在这个对齐下的似然最大</strong>。而且这个对齐必须是单调的——语音中文本的发音顺序永远不会颠倒，这是语音的一个基本事实。</p>
 
-        <pre><code># 单调对齐搜索（Monotonic Alignment Search）简化解说
+        <pre style="overflow-x:auto"><code># 单调对齐搜索（Monotonic Alignment Search）简化解说
 
 # 设定：
 #   text_repr:  文本编码 [T_text, dim]
@@ -132,7 +132,7 @@ def mas(text_repr, z):
 
         <p>VITS的训练目标非常精细，由四部分损失组成：</p>
 
-        <pre><code># VITS的损失函数
+        <pre style="overflow-x:auto"><code># VITS的损失函数
 
 # 1. 重构损失（Reconstruction Loss）
 # 生成波形和真实波形之间的梅尔频谱L1距离
@@ -158,7 +158,8 @@ L_total = L_recon + λ_kl * L_kl + λ_adv * L_adv + λ_fm * L_fm</code></pre>
 
         <h3>VITS vs FastSpeech 2 vs Tacotron 2</h3>
 
-        <table>
+        <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
+<table>
             <thead>
                 <tr>
                     <th>维度</th>
@@ -218,6 +219,7 @@ L_total = L_recon + λ_kl * L_kl + λ_adv * L_adv + λ_fm * L_fm</code></pre>
                 </tr>
             </tbody>
         </table>
+</div>
 
         <p>从对比表中可以看出VITS的综合优势：它在MOS上追平甚至超过了Tacotron 2，在速度上接近FastSpeech 2，同时保持了<strong>端到端的优雅性</strong>——一个模型、一次训练、直接从文本生成波形。</p>
 

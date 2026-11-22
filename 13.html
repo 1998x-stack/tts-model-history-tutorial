@@ -57,7 +57,7 @@
 
         <p>数学上，归一化流的核心公式是<strong>变量替换公式</strong>：</p>
 
-        <pre><code># 归一化流的核心：变量替换公式
+        <pre style="overflow-x:auto"><code># 归一化流的核心：变量替换公式
 
 # 假设 z ~ π(z) 是简单分布（如标准正态分布）
 # f 是可逆变换，x = f(z)
@@ -95,7 +95,7 @@
 
         <p>Glow-TTS的核心流程如下：</p>
 
-        <pre><code># Glow-TTS 的两种模式
+        <pre style="overflow-x:auto"><code># Glow-TTS 的两种模式
 
 # ===== 训练模式（Forward Flow） =====
 # 1. 从真实音频提取梅尔频谱 x
@@ -127,7 +127,8 @@
 
         <p>经过前面几章的讲解，我们已经接触了三种主要的TTS生成范式。现在来做一个系统性的对比：</p>
 
-        <table>
+        <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
+<table>
             <thead>
                 <tr>
                     <th>维度</th>
@@ -187,6 +188,7 @@
                 </tr>
             </tbody>
         </table>
+</div>
 
         <p>从这个对比中可以看出一条清晰的路线：自回归的质量最高但最慢；GAN的速度最快但训练不稳定；流模型在质量、速度、稳定性三者之间取得了最好的平衡。这也是为什么VITS选择了"VAE+Flow+GAN"的组合——希望在一个框架中同时获得三种范式的优点。</p>
 
@@ -204,7 +206,7 @@
             <li><strong>1到N映射的生成哲学：</strong>流模型天然支持"一个文本对应多种可能的语音"——这在VITS的随机时长预测器、扩散模型的随机去噪过程中都有体现。流的"确定性变换+随机采样"的思路，为多种生成范式提供了理论基础。</li>
         </ul>
 
-        <pre><code># 从归一化流到 Flow Matching 的过渡
+        <pre style="overflow-x:auto"><code># 从归一化流到 Flow Matching 的过渡
 # 流：有限步离散变换
 #   z_0 → z_1 → ... → z_K = x
 #   每步 z_k = f_k(z_{k-1})

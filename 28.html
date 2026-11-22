@@ -65,7 +65,8 @@
 
         <p>性能指标（SLA）定义如下：</p>
 
-        <table>
+        <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
+<table>
             <thead>
                 <tr>
                     <th>指标</th>
@@ -106,6 +107,7 @@
                 </tr>
             </tbody>
         </table>
+</div>
 
         <div class="tip">
             <strong>实战经验：</strong>与业务方对齐SLA是项目中最容易被忽视但最重要的一步。很多TTS项目"出问题"不是因为模型效果不好，而是因为SLA定义不清晰——比如"快"到底是多少毫秒？"好"到底是MOS 3.5还是4.0？先在SLA上达成共识，再开始技术选型，能避免大量返工。
@@ -115,7 +117,8 @@
 
         <p>基于我们课程第2-22章的模型知识和第23章的开源生态巡礼，下面是完整的技术栈选择：</p>
 
-        <table>
+        <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
+<table>
             <thead>
                 <tr>
                     <th>模块</th>
@@ -175,6 +178,7 @@
                 </tr>
             </tbody>
         </table>
+</div>
 
         <div class="highlight">
             <strong>选型原则：</strong>以上选型遵循一个核心原则——"能不自己训练的模型就别自己训练"。CosyVoice 2已经提供了足够好的预训练模型，我们只需要围绕它搭建工程系统。只有在预训练模型无法满足需求时（比如需要某种特殊方言或声线），才考虑在第24章学到的微调方法。
@@ -184,7 +188,7 @@
 
         <p>系统的完整流水线可以分解为以下步骤：</p>
 
-        <pre><code># 个性化语音助手 - 完整推理流水线
+        <pre style="overflow-x:auto"><code># 个性化语音助手 - 完整推理流水线
 #
 # 输入: 文本 + (可选) 参考音频用于声音克隆
 # 输出: 流式音频
@@ -281,7 +285,8 @@ class PersonalizedTTSPipeline:
 
         <p><strong>监控告警：</strong>关键监控指标如下：</p>
 
-        <table>
+        <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
+<table>
             <thead>
                 <tr>
                     <th>指标</th>
@@ -323,6 +328,7 @@ class PersonalizedTTSPipeline:
                 </tr>
             </tbody>
         </table>
+</div>
 
         <div class="warning">
             <strong>踩坑实录：</strong>我第一次部署TTS系统时犯了一个经典错误——没有在容器启动后做模型预热。结果第一个生产请求触发了PyTorch的JIT编译，整个推理耗时从预期的300ms飙升到了12秒。用户反馈说"点完朗读键可以去冲杯咖啡再回来看结果"，尴尬至极。从此以后，"不要相信第一次推理的速度"就成了我的部署信条。
@@ -354,7 +360,8 @@ class PersonalizedTTSPipeline:
 
         <p><strong>成本优化：</strong>GPU推理是TTS系统的最大成本来源。以下是几条经过验证的成本优化策略：</p>
 
-        <table>
+        <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
+<table>
             <thead>
                 <tr>
                     <th>策略</th>
@@ -396,6 +403,7 @@ class PersonalizedTTSPipeline:
                 </tr>
             </tbody>
         </table>
+</div>
 
         <div class="tip">
             <strong>成本优化建议：</strong>如果你是个人开发者或者小团队，成本优化的最高优先级是"Cache中间结果"——用一个简单的Redis缓存已经合成过的文本及其Mel频谱。教育类场景的课程文本重复率很高（同一节课同学生都来听），缓存命中率可以达到40-60%。这是实现难度最低但收益最明显的优化。

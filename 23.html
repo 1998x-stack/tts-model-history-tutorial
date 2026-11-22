@@ -57,7 +57,7 @@
 
         <p>Coqui TTS最大的特点是<strong>多架构支持</strong>：Tacotron 2、FastSpeech 2、YourTTS（多说话人变体VITS）、SC-Glow-TTS、WaveGrad、Diffusion——几乎你能想到的主流架构，它都提供了参考实现。这意味着你可以把它当作TTS模型的"实验平台"，在同一个代码框架内快速切换不同架构，对比效果。安装方式也极其友好：</p>
 
-        <pre><code># Coqui TTS 一键安装与快速合成
+        <pre style="overflow-x:auto"><code># Coqui TTS 一键安装与快速合成
 pip install TTS
 
 # 下载并使用一个预训练模型
@@ -118,7 +118,8 @@ tts-server --model_name tts_models/zh-CN/baker/tacotron2-DDC-GST</code></pre>
 
         <p>让我们用一个对照表来总览这些项目的关键信息：</p>
 
-        <table>
+        <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
+<table>
             <thead>
                 <tr>
                     <th>项目名称</th>
@@ -196,6 +197,7 @@ tts-server --model_name tts_models/zh-CN/baker/tacotron2-DDC-GST</code></pre>
                 </tr>
             </tbody>
         </table>
+</div>
 
         <h3>选型决策框架</h3>
 

@@ -69,7 +69,7 @@
 
         <p>我们来算一笔账。一个典型的级联系统延迟是这样累加的：</p>
 
-        <pre><code># 级联系统延迟拆解（经验值）
+        <pre style="overflow-x:auto"><code># 级联系统延迟拆解（经验值）
 def cascade_latency():
     # 阶段1: ASR 语音识别
     asr_streaming = 300      # 流式ASR, 边说边识别 (ms)
@@ -120,7 +120,7 @@ def cascade_latency():
 
         <p>Moshi的7B参数模型在什么做到的？它的核心创新是<strong>内心独白（Inner Monologue）</strong>机制。</p>
 
-        <pre><code># Moshi 内心独白机制示意
+        <pre style="overflow-x:auto"><code># Moshi 内心独白机制示意
 #
 # Moshi在每一时刻同时处理两种"声音"：
 #   1. 外部语音 (External Speech) - 用户的语音输入
@@ -200,7 +200,8 @@ class MoshiInnerMonologue:
 
         <p>现在摆在全双工系统面前的，是一场经典的"工程vs学术"路线之争：</p>
 
-        <table>
+        <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
+<table>
             <thead>
                 <tr>
                     <th>维度</th>
@@ -246,12 +247,14 @@ class MoshiInnerMonologue:
                 </tr>
             </tbody>
         </table>
+</div>
 
         <p>从表中可以看出，两种路线各有优劣。在实际产品中，工业界倾向于采用<strong>混合方案</strong>：核心交互使用端到端S2S模型保证低延迟和自然感，但关键节点（如支付确认、医疗咨询）回退到级联系统的文本确认模式以保证准确性和可审计性。这种"能快则快，该准则准"的混合策略，可能是未来一段时间内的主流方向。</p>
 
         <p>让我们用一个总结表来看看2024-2026年的全双工系统全景：</p>
 
-        <table>
+        <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
+<table>
             <thead>
                 <tr>
                     <th>模型</th>
@@ -297,6 +300,7 @@ class MoshiInnerMonologue:
                 </tr>
             </tbody>
         </table>
+</div>
 
         <div class="highlight">
             <strong>未来展望：</strong>全双工系统的下一步竞争焦点，将从"谁能更快回应"转向"谁能更自然地互动"——包括对情感状态的感知与适应、对对话韵律的协同（两个人的语速和节奏会自然同步）、以及对多模态上下文（表情、手势、环境声音）的融合理解。TTS在其中的角色也从"念文字"变成了"用声音表演"。

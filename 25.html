@@ -72,7 +72,7 @@
 
         <p>目前最常用的两个工具是：<strong>UTMOS</strong>和<strong>SpeechMOS</strong>。它们都是基于深度学习的MOS预测模型，输入一段音频，输出预测的MOS分数。使用方法非常简单：</p>
 
-        <pre><code># 安装SpeechMOS
+        <pre style="overflow-x:auto"><code># 安装SpeechMOS
 pip install speechmos
 
 # Python脚本：批量预测MOS
@@ -105,7 +105,7 @@ for wav_path in scores.keys():
 
         <p>当前最主流的说话人嵌入提取模型是<strong>ECAPA-TDNN</strong>，它已经在说话人验证（Speaker Verification）任务上超越了x-vector和ResNet-based的方法。如果你需要更轻量的方案，<strong>Resemblyzer</strong>（基于GE2E损失训练的LSTM）也是一个不错的选择。下面是一个完整的相似度计算脚本：</p>
 
-        <pre><code># 安装依赖
+        <pre style="overflow-x:auto"><code># 安装依赖
 # pip install speechbrain torchaudio
 
 import torch
@@ -183,7 +183,8 @@ print(f"说话人相似度: {score:.4f}")
 
         <p>最后，让我们用一个总览表来对比不同评估方法的适用场景和成本：</p>
 
-        <table>
+        <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
+<table>
             <thead>
                 <tr>
                     <th>评估方法</th>
@@ -231,6 +232,7 @@ print(f"说话人相似度: {score:.4f}")
                 </tr>
             </tbody>
         </table>
+</div>
 
         <div class="warning">
             <strong>重要提醒：</strong>统计显著性不等于实际显著性。p < 0.05只意味着"这个差异不太可能是随机误差造成的"，但并不意味着这个差异在实际产品中有意义。MOS相差0.05分可能是统计显著的（如果样本量足够大），但听感上没有人能分辨出来。在汇报结果时，一定要同时报告"效应量"（effect size），而不是只给p值。

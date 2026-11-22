@@ -81,7 +81,7 @@
 
         <p>一个典型的HTS训练流程如下：</p>
 
-        <pre><code># HTS标准的训练命令序列（简化版）
+        <pre style="overflow-x:auto"><code># HTS标准的训练命令序列（简化版）
 
         # 阶段1：准备数据和对齐标签
         # 用HTK的HVite工具做强制对齐
@@ -148,7 +148,8 @@
 
         <div class="tip">
             <strong>HMM vs 单元选择（Unit Selection）对比：</strong><br><br>
-            <table>
+            <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
+<table>
                 <thead>
                     <tr><th>维度</th><th>HMM参数合成</th><th>拼接合成（Unit Selection）</th></tr>
                 </thead>
@@ -163,6 +164,7 @@
                     <tr><td>声音"机械感"</td><td>有（水声/沉闷）</td><td>低（当拼接成功时）</td></tr>
                 </tbody>
             </table>
+</div>
         </div>
 
         <div class="warning">

@@ -59,7 +59,7 @@
 
         <p>数学上，扩散模型的核心框架可以用<strong>分数匹配（Score Matching）</strong>或<strong>去噪分数匹配（Denoising Score Matching）</strong>来描述——模型学习的是"当前噪声数据的对数密度梯度"（即score function）。一旦学会了score function，就可以通过Langevin动力学或DDIM等采样方法从噪声中恢复数据。</p>
 
-        <pre><code># 扩散模型训练（DDPM：Denoising Diffusion Probabilistic Models）
+        <pre style="overflow-x:auto"><code># 扩散模型训练（DDPM：Denoising Diffusion Probabilistic Models）
 
 # 前向过程：逐步加噪
 # q(x_t | x_0) = N(x_t; sqrt(α_bar_t) * x_0, (1-α_bar_t) * I)
@@ -98,7 +98,7 @@
             <li>使用<strong>得分函数（Score Function）</strong>的形式来训练——模型预测的是对数概率密度的梯度方向。</li>
         </ul>
 
-        <pre><code># Grad-TTS 中的 SDE 框架（简化版本）
+        <pre style="overflow-x:auto"><code># Grad-TTS 中的 SDE 框架（简化版本）
 
 # 前向 SDE（从数据到噪声）：
 # dx = f(x, t) dt + g(t) dw
@@ -129,7 +129,7 @@
 
         <p><strong>NaturalSpeech 3（2024）：</strong>进一步提出了"分解扩散"的思想——将语音分解为三个正交的子空间（内容、音色、韵律），每个子空间独立做扩散。这种分解让模型可以独立控制每个维度：改变内容而不影响音色，改变韵律而不影响内容。这在可控性上是一个巨大的飞跃。</p>
 
-        <pre><code># NaturalSpeech 3 的分解扩散框架
+        <pre style="overflow-x:auto"><code># NaturalSpeech 3 的分解扩散框架
 
 # 语音被分解为三个子空间：
 # 内容空间（Content）：包含语言学信息（说什么）
@@ -157,7 +157,8 @@
 
         <p>我们用一张表来对比三种范式的理论特性：</p>
 
-        <table>
+        <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
+<table>
             <thead>
                 <tr>
                     <th>维度</th>
@@ -211,6 +212,7 @@
                 </tr>
             </tbody>
         </table>
+</div>
 
         <p>为什么扩散模型的质量上限更高？核心在于"迭代精炼"。自回归和流都是"单步决定"的——给定输入，网络一次性输出结果。如果这一步预测错了，没有回头修改的机会。扩散模型不同：它把一个困难的生成任务分解成了T个简单的去噪步骤，每一步都只做微小的修正，累积起来却能产生非常精细的结果。这种"以小搏大"的策略，是扩散模型在生成质量上超越前代范式的根本原因。</p>
 
@@ -228,7 +230,7 @@
             <li><strong>渐进式蒸馏：</strong>将一个训练好的教师扩散模型逐步蒸馏成更少步数的学生模型。每一步蒸馏将采样步数减半，最终可以做到4-8步采样。</li>
         </ul>
 
-        <pre><code># DDIM 加速采样（相较 DDPM 的1000步减少到50步）
+        <pre style="overflow-x:auto"><code># DDIM 加速采样（相较 DDPM 的1000步减少到50步）
 
 def ddim_sampling(model, shape, num_steps=50):
     """

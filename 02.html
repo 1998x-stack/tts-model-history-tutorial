@@ -98,7 +98,7 @@
 
         <p>这个特性被Stevens、Volkmann和Newman在1937年用心理声学实验量化成了<strong>Mel尺度</strong>。Mel是"melody"的缩写，意在表示这是符合人耳音高感知的尺度。从频率 f（Hz）到 Mel 频率 m 的转换公式如下：</p>
 
-        <pre><code>m = 2595 * log10(1 + f / 700)</code></pre>
+        <pre style="overflow-x:auto"><code>m = 2595 * log10(1 + f / 700)</code></pre>
 
         <p>把线性频率映射到Mel尺度后，我们就可以设计一组<strong>Mel滤波器组</strong>：在Mel尺度上等间隔分布的三角滤波器，映射回线性频率时，低频区域的滤波器间隔小、带宽窄，高频区域的滤波器间隔大、带宽宽。这与人类听觉的感知特性完全一致。</p>
 
@@ -116,7 +116,7 @@
 
         <p>下面是用Python和librosa库提取Mel频谱的代码：</p>
 
-        <pre><code>import librosa
+        <pre style="overflow-x:auto"><code>import librosa
         import numpy as np
 
         # 加载音频文件，重采样到16kHz
@@ -162,7 +162,8 @@
 
         <p>不同的TTS系统对语音特征有不同的偏好。以下表格对比了几种常见的音频表示方式：</p>
 
-        <table>
+        <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
+<table>
             <thead>
                 <tr>
                     <th>表示方式</th>
@@ -203,6 +204,7 @@
                 </tr>
             </tbody>
         </table>
+</div>
 
         <p>在实践中，当前TTS系统最主流的选择是：<strong>80维对数Mel频谱</strong>（声学模型输出）+ <strong>1维对数F0</strong>（单独预测）+ <strong>清/浊音标志</strong>（voice/unvoiced flag）。以16kHz采样率、帧移10ms（160点）为例，每秒钟产生100帧，每帧81维（80维Mel + 1维F0标志），也就是每秒8100个浮点数。相比直接用PCM波形（16000个16位整数），这是一个巨大的压缩。</p>
 

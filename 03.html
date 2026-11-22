@@ -68,7 +68,8 @@
 
         <div class="tip">
             <strong>元音与共振峰的位置：</strong>不同的元音对应着不同的共振峰频率组合。以下是一些标准美式英语元音的F1和F2数值（单位Hz）：<br><br>
-            <table>
+            <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
+<table>
                 <thead>
                     <tr><th>元音</th><th>示例单词</th><th>F1 (Hz)</th><th>F2 (Hz)</th><th>感受</th></tr>
                 </thead>
@@ -80,6 +81,7 @@
                     <tr><td>/u/</td><td>boot</td><td>300</td><td>870</td><td>高后元音，舌头抬高靠后</td></tr>
                 </tbody>
             </table>
+</div>
             这就是为什么语音学教科书里有个著名的"元音梯形图"——F1和F2的二维平面几乎完美地映射了舌位的高低前后。
         </div>
 
@@ -91,7 +93,7 @@
 
         <p>一个简化版的共振峰合成流程可以用伪代码表示如下：</p>
 
-        <pre><code># 共振峰合成的简化伪代码
+        <pre style="overflow-x:auto"><code># 共振峰合成的简化伪代码
         def synthesize_vowel(f0, f1, f2, f3, duration_ms):
             sr = 16000                      # 采样率
             n_samples = int(sr * duration_ms / 1000)

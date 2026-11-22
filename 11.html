@@ -73,7 +73,7 @@
             <li><strong>长度调节器（Length Regulator）：</strong>根据时长预测器的输出，将音素级别的隐表示"展开"为帧级别的隐表示。这是FastSpeech最核心的模块。</li>
         </ul>
 
-        <pre><code># FastSpeech 长度调节器（Length Regulator）示意
+        <pre style="overflow-x:auto"><code># FastSpeech 长度调节器（Length Regulator）示意
 
 import torch
 
@@ -132,7 +132,7 @@ def length_regulator(hidden_states, duration):
             <li><strong>移除Teacher-Student差距：</strong>FastSpeech 1因为蒸馏了Tacotron 2的输出，音质上限受Teacher限制。FastSpeech 2直接学习真实录音的频谱，理论上限更高。</li>
         </ul>
 
-        <pre><code># FastSpeech 2 的辅助预测器
+        <pre style="overflow-x:auto"><code># FastSpeech 2 的辅助预测器
 # 在FFT Block之上增加三个辅助预测头
 
 # 1. 音高预测器（Pitch Predictor）
@@ -160,7 +160,8 @@ L_total = L_mel + λ_pitch * L_pitch + λ_energy * L_energy + λ_dur * L_dur</co
 
         <p>FastSpeech的重要程度，怎么强调都不过分。在工程意义上，它把TTS从"实验室技术"变成了"可部署产品"：</p>
 
-        <table>
+        <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
+<table>
             <thead>
                 <tr>
                     <th>维度</th>
@@ -214,6 +215,7 @@ L_total = L_mel + λ_pitch * L_pitch + λ_energy * L_energy + λ_dur * L_dur</co
                 </tr>
             </tbody>
         </table>
+</div>
 
         <p>从表格可以清晰看到：FastSpeech系列在"速度"和"稳定性"两个维度上完胜Tacotron 2，在"质量"维度上全面追平（FastSpeech 2）。TTS技术从2016年的WaveNet开始，到2020年的FastSpeech 2，完成了"质量追平人类"和"速度追上实时"的双重目标。</p>
 

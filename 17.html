@@ -65,7 +65,7 @@
 
         <p>当前最先进的说话人嵌入模型是<strong>ECAPA-TDNN</strong>（2020年）。它在x-vector的基础上引入了通道注意力机制（Squeeze-Excitation）、1维Res2Net模块和多层特征聚合，在VoxCeleb说话人验证基准上的性能显著超过了此前的所有方法。下面是用ECAPA-TDNN提取说话人嵌入的示例：</p>
 
-        <pre><code>import torch
+        <pre style="overflow-x:auto"><code>import torch
 import torchaudio
 
 def extract_speaker_embedding(audio_path, model, sample_rate=16000):
@@ -111,7 +111,8 @@ def cosine_similarity(emb1, emb2):
 
         <p>有了说话人嵌入之后，下一个关键问题是：<strong>如何把这个嵌入注入到TTS模型中？</strong>不同的注入方式会显著影响音色控制的效果。下面是几种主流的条件化方法：</p>
 
-        <table>
+        <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
+<table>
             <thead>
                 <tr>
                     <th>方法</th>
@@ -159,6 +160,7 @@ def cosine_similarity(emb1, emb2):
                 </tr>
             </tbody>
         </table>
+</div>
 
         <p>哪种方法最好？这其实没有标准答案。一般来说，模型越大、数据越多，使用更强的条件化方法（如FiLM或Cross-Attention）收益就更显著。对于中小规模的数据集，简单的拼接或加法往往就足够了，复杂的方法反而容易过拟合。</p>
 

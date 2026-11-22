@@ -81,7 +81,7 @@
 
         <p><strong>第三阶段：解耦情感控制。</strong>更进一步，把情感特征分解为多个独立维度（如效价、唤醒、速度、基频偏移量），让用户可以对每个维度单独调节。这有点像音频编辑器的均衡器——你可以单独提升"悲伤度"而不影响"语速"，或者单独降低"兴奋度"而不影响"音色"。</p>
 
-        <pre><code># 情感嵌入提取和条件化过程（简化）
+        <pre style="overflow-x:auto"><code># 情感嵌入提取和条件化过程（简化）
 
 import torch
 import torch.nn as nn
@@ -132,7 +132,8 @@ class EmotionalTTS(nn.Module):
         mel = self.backbone(cond)
         return mel</code></pre>
 
-        <table>
+        <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
+<table>
             <thead>
                 <tr>
                     <th>控制方法</th>
@@ -173,6 +174,7 @@ class EmotionalTTS(nn.Module):
                 </tr>
             </tbody>
         </table>
+</div>
 
         <h3>韵律迁移</h3>
 

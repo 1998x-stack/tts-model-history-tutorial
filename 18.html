@@ -95,7 +95,8 @@
 
         <p>多音字是中文TTS前端处理的最大挑战。同一个汉字在不同上下文中可能有完全不同的发音和含义。下面是中文TTS中最令人头疼的几组多音字：</p>
 
-        <table>
+        <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
+<table>
             <thead>
                 <tr>
                     <th>汉字</th>
@@ -157,12 +158,13 @@
                 </tr>
             </tbody>
         </table>
+</div>
 
         <p>早期TTS系统使用<strong>规则和词典</strong>来处理多音字——比如"如果'行'后面跟'银'、'业'、'内'、'业界'，就读háng"。这种方法实现简单、推理速度快，但覆盖面有限、对未知词无能为力。</p>
 
         <p>现代TTS系统通常使用<strong>基于BERT的消歧分类器</strong>。做法如下：</p>
 
-        <pre><code>from transformers import BertForSequenceClassification, BertTokenizer
+        <pre style="overflow-x:auto"><code>from transformers import BertForSequenceClassification, BertTokenizer
 
 class PolyphoneDisambiguator:
     """
@@ -256,7 +258,7 @@ print(disambiguator.predict("这种行为不可取"))
 
         <p>当前主流方法将韵律预测建模为<strong>序列标注问题</strong>——使用BiLSTM-CRF或Transformer对每个词/音节打上韵律标签：</p>
 
-        <pre><code># 韵律标注格式（以音节为单位）：
+        <pre style="overflow-x:auto"><code># 韵律标注格式（以音节为单位）：
 # B: 韵律词边界（短停顿）
 # M: 韵律短语边界（中等停顿）
 # E: 语调短语边界（长停顿）
@@ -291,7 +293,8 @@ def predict_prosody(tokens, model):
 
         <p>在结束本章之前，来对比一下中文和英文TTS前端处理的差异，这能帮助你理解为什么中文TTS的前端实现比英文复杂得多：</p>
 
-        <table>
+        <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
+<table>
             <thead>
                 <tr>
                     <th>维度</th>
@@ -332,6 +335,7 @@ def predict_prosody(tokens, model):
                 </tr>
             </tbody>
         </table>
+</div>
 
         <p>值得特别一提的是中文的<strong>声调建模</strong>。在中文TTS中，连续的声调变化会使音高轮廓复杂化。比如两个第三声相连时，前一个要变为第二声（"你好"的"你"→nǐ变成ní）。经典的"一"和"不"的变调规则也非常复杂——"一个"中的"一"读二声，"第一"中的"一"读一声，"看一看"中的"一"读轻声。这些规则不仅要在前端处理中准确实现，还要和后端声学模型协同工作——如果前端标记了声调但声学模型没有正确建模声调轮廓的变化，输出就会听起来"怪怪的"。</p>
 

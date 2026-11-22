@@ -73,7 +73,7 @@
 
         <p>WaveNet的选择是：直接建模原始波形。它把语音生成当成一个纯粹的序列生成问题——给定前面的样本点，预测下一个样本点的概率分布。用一个公式表示就是：</p>
 
-        <pre><code># WaveNet的自回归波形生成
+        <pre style="overflow-x:auto"><code># WaveNet的自回归波形生成
 # p(x) = ∏ p(x_t | x_&lt;t, 条件)
 #
 # 其中 x_t 是第t个采样点，x_&lt;t 是之前所有的采样点
@@ -96,7 +96,7 @@
             <li><strong>扩张卷积（Dilated Convolution）：</strong>在卷积核的相邻元素之间插入"空洞"，让卷积核覆盖更大的范围而不增加参数量。WaveNet采用指数级扩张策略：每一层的dilation rate按1, 2, 4, 8, 16, ...递增。</li>
         </ul>
 
-        <pre><code># 扩张因果卷积的示意实现
+        <pre style="overflow-x:auto"><code># 扩张因果卷积的示意实现
 import numpy as np
 
 def dilated_causal_conv(x, kernel, dilation):
@@ -124,7 +124,7 @@ def dilated_causal_conv(x, kernel, dilation):
 
         <p>WaveNet还使用了<strong>残差连接</strong>和<strong>跳跃连接（skip connections）</strong>来帮助梯度传播，以及<strong>门控激活函数</strong>（gated activation unit）来增强表达能力。门控激活的公式是：</p>
 
-        <pre><code>z = tanh(W_f * x) ⊙ σ(W_g * x)
+        <pre style="overflow-x:auto"><code>z = tanh(W_f * x) ⊙ σ(W_g * x)
 
 # 其中 * 表示扩张因果卷积
 # W_f 和 W_g 分别是滤波器和门的权重
@@ -150,7 +150,7 @@ def dilated_causal_conv(x, kernel, dilation):
 
         <p>注意，这里有一个关键参数：<strong>温度（temperature）</strong>。温度控制采样分布的"尖锐程度"：</p>
 
-        <pre><code>def sample_with_temperature(logits, temperature=1.0):
+        <pre style="overflow-x:auto"><code>def sample_with_temperature(logits, temperature=1.0):
     # logits: 模型输出的未归一化概率 [256]
     # temperature → 0: 确定性采样（最安全，但可能单调）
     # temperature → ∞: 均匀采样（最随机，可能产生噪音）
@@ -174,7 +174,8 @@ def dilated_causal_conv(x, kernel, dilation):
 
         <p>WaveNet最令人震撼的，是它的客观评测结果。在英文语音合成上，WaveNet的MOS评分如下：</p>
 
-        <table>
+        <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
+<table>
             <thead>
                 <tr>
                     <th>方法</th>
@@ -215,6 +216,7 @@ def dilated_causal_conv(x, kernel, dilation):
                 </tr>
             </tbody>
         </table>
+</div>
 
         <p>从表中可以看出：WaveNet的MOS比当时最好的参数合成方法（LSTM-RNN）高出了0.35分。更关键的是，它把机器合成语音和人类录音的差距从以前的~1.0分缩小到了0.34分。用业界的话说："MOS差距缩短了一半"。这是第一次，机器生成的声音"不刺耳"了。</p>
 

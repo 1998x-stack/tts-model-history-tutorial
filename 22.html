@@ -71,7 +71,7 @@
 
         <p>IPA是一套标准化的语音符号系统，理论上可以表示人类所有语言的发音。每个IPA符号对应一个独特的音素，并有Unicode编码支持。通过将各语言的文本统一转换为IPA序列，TTS模型就可以用一套统一的"发音符号"来学习多种语言。</p>
 
-        <pre><code># 将多语言文本转换为IPA的简化流程
+        <pre style="overflow-x:auto"><code># 将多语言文本转换为IPA的简化流程
 
 # 示例：同一句话在多种语言中的IPA表示
 sentences = {
@@ -175,7 +175,8 @@ def text_to_ipa_sequence(text, language):
 
         <p>Confucius4-TTS的"零口音"能力来自于其独特的跨语言训练策略。网易有道的团队构建了一个包含14种语言、数千说话人的高质量数据集，并使用了"同一文本的多语言翻译"技术——让每个语言都有大致相同的文本内容覆盖。这样，模型就学到了一件事：无论是用哪种语言说"你好世界"，说话人的身份应该是一致的。这种跨语言一致性约束是零口音克隆的关键。</p>
 
-        <table>
+        <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
+<table>
             <thead>
                 <tr>
                     <th>模型</th>
@@ -245,6 +246,7 @@ def text_to_ipa_sequence(text, language):
                 </tr>
             </tbody>
         </table>
+</div>
 
         <h3>低资源语言TTS</h3>
 
