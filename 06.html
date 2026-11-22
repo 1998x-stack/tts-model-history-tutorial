@@ -7,9 +7,10 @@
     <link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<a class="skip-link" href="#content">跳转至正文</a>
 <div class="double-border">
 <div class="container">
-    <div class="sidebar">
+    <nav class="sidebar" aria-label="课程目录">
         <h3>🤖 课程目录</h3>
         <ul class="chapter-list">
             <li><a href="01.html">第1章 课程导览：从机械到智能</a></li>
@@ -41,15 +42,44 @@
             <li><a href="27.html">第27章 2025-2026最新前沿</a></li>
             <li><a href="28.html">第28章 实战项目：构建个性化语音助手</a></li>
         </ul>
-    </div>
-    <div class="main-content">
-        <h2>第6章 DNN参数合成</h2>
+    </nav>
+    <main id="content" class="main-content">
+    <article>
+        <h1>第6章 DNN参数合成</h1>
 
         <p>大家好，我是你们的讲师。上一章我们讲了HMM统计参数合成，它用概率模型取代了拼接合成中的"硬切割"，带来了小数据、可变换、低存储空间等优点。但HMM也有它的天花板——过平滑导致的沉闷"水声"。</p>
 
         <p>2006-2011年间，深度学习在图像识别、语音识别领域掀起了一场又一场革命。TTS界的研究者们自然开始思考：HMM的缺陷本质上源于其建模能力的不足（高斯混合模型的表达能力有限），而DNN似乎正是解决这个问题的利器。<strong>用DNN替换HMM来做声学建模</strong>，会不会也能在TTS领域产生类似的效果？</p>
 
         <p>答案是肯定的——但不是一蹴而就的。这个故事充满了尝试、失败和逐渐积累的胜利。</p>
+
+        <figure>
+            <svg role="img" aria-labelledby="fig-dnn-t fig-dnn-d" viewBox="0 0 800 300" xmlns="http://www.w3.org/2000/svg">
+                <title id="fig-dnn-t">从 HMM/GMM 到 DNN：声学建模范式的替换</title>
+                <desc id="fig-dnn-d">上排 HMM/GMM 先经决策树聚类到叶子状态，再用 GMM 描述分布；下排 DNN 直接把上下文特征通过多层非线性映射回归到声学参数。</desc>
+                <rect width="800" height="300" rx="16" fill="#faf8ff" />
+                <text x="30" y="70" font-family="system-ui,'PingFang SC',sans-serif" font-size="14" fill="#6d28d9">HMM / GMM</text>
+                <g fill="#ede9fe" stroke="#8b5cf6" stroke-width="2">
+                    <rect x="30" y="82" width="150" height="56" rx="12" /><rect x="250" y="82" width="170" height="56" rx="12" /><rect x="490" y="82" width="150" height="56" rx="12" /><rect x="690" y="82" width="90" height="56" rx="12" />
+                </g>
+                <g fill="#1e1b4b" font-family="system-ui,'PingFang SC',sans-serif" font-size="13" text-anchor="middle">
+                    <text x="105" y="115">上下文特征</text><text x="335" y="115">决策树→叶子状态</text><text x="565" y="115">GMM 发射</text><text x="735" y="115">声学参数</text>
+                </g>
+                <text x="30" y="190" font-family="system-ui,'PingFang SC',sans-serif" font-size="14" fill="#0ea5e9">DNN</text>
+                <g fill="#e0f2fe" stroke="#0ea5e9" stroke-width="2">
+                    <rect x="30" y="202" width="150" height="56" rx="12" /><rect x="250" y="202" width="300" height="56" rx="12" /><rect x="620" y="202" width="160" height="56" rx="12" />
+                </g>
+                <g fill="#1e1b4b" font-family="system-ui,'PingFang SC',sans-serif" font-size="13" text-anchor="middle">
+                    <text x="105" y="235">上下文特征</text><text x="400" y="235">隐层：多层非线性映射</text><text x="700" y="235">声学参数</text>
+                </g>
+                <g stroke="#8b5cf6" stroke-width="2.5" fill="none" marker-end="url(#fig-dnn-a)">
+                    <path d="M180 110 H 246" /><path d="M420 110 H 486" /><path d="M640 110 H 686" />
+                    <path d="M180 230 H 246" /><path d="M550 230 H 616" />
+                </g>
+                <defs><marker id="fig-dnn-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8b5cf6" /></marker></defs>
+            </svg>
+            <figcaption>上排：HMM/GMM 先靠决策树把上下文聚类成有限叶子，再用分布描述声学特征；下排：DNN 跳过聚类与分布假设，直接把高维上下文特征回归到声学参数。两排共享同一套输入特征，差别在于中间映射的表达能力。</figcaption>
+        </figure>
 
         <h2>深度学习进入TTS的前夜</h2>
 
@@ -194,12 +224,23 @@
 
         <p>DNN参数合成代表了"传统参数合成"的最高成就。它用深度学习强化了HMM框架的声学建模能力，将合成质量推到了新高度，但仍没有突破参数合成的基础范式——"提取特征→用模型预测→用声码器合成"的三段式。下一章，我们将站在2016年这个时间节点上，回望前深度学习时代四十年的积累与遗留的问题，为即将到来的深度学习革命做好铺垫。</p>
 
-        <div class="footer-nav">
+        <section aria-labelledby="refs-06">
+            <h2 id="refs-06">参考文献与出处</h2>
+            <ol class="refs">
+                <li>Zen, Senior &amp; Schuster. <em>Statistical Parametric Speech Synthesis Using Deep Neural Networks</em>. ICASSP, 2013.（DNN 替换 GMM 做声学建模）</li>
+                <li>Wu, Watts &amp; King. <em>Merlin: An Open Source Neural Network Speech Synthesis System</em>. SSW, 2016. <a href="https://github.com/CSTR-Edinburgh/merlin">github.com/CSTR-Edinburgh/merlin</a></li>
+                <li>Arik et al. <em>Deep Voice: Real-time Neural Text-to-Speech</em>. arXiv:1702.07688, 2017. <a href="https://arxiv.org/abs/1702.07688">arxiv.org/abs/1702.07688</a>（延续“时长/声学分离”的 DNN 流水线）</li>
+            </ol>
+            <p>文中 DNN 输入/输出维度（如 200–500 维上下文特征、60–180 维声学参数）为当时系统的典型区间，不同实现差异较大，已作为工程示意标出。</p>
+        </section>
+
+        <nav class="footer-nav" aria-label="章节导航">
             <a href="05.html">← 上一章</a>
             <a href="index.html">📖 返回目录</a>
             <a href="07.html">下一章 →</a>
-        </div>
-    </div>
+        </nav>
+    </article>
+    </main>
 </div>
 </div>
 </body>

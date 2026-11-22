@@ -7,9 +7,10 @@
     <link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<a class="skip-link" href="#content">跳转至正文</a>
 <div class="double-border">
 <div class="container">
-    <div class="sidebar">
+    <nav class="sidebar" aria-label="课程目录">
         <h3>🤖 课程目录</h3>
         <ul class="chapter-list">
             <li><a href="01.html">第1章 课程导览：从机械到智能</a></li>
@@ -41,13 +42,41 @@
             <li><a href="27.html">第27章 2025-2026最新前沿</a></li>
             <li><a href="28.html">第28章 实战项目：构建个性化语音助手</a></li>
         </ul>
-    </div>
-    <div class="main-content">
-        <h2>第5章 HMM统计参数合成</h2>
+    </nav>
+    <main id="content" class="main-content">
+    <article>
+        <h1>第5章 HMM统计参数合成</h1>
 
         <p>大家好，我是你们的讲师。上一章我们讲了拼接合成，它的核心理念是"从真实录音片段中选出最好的来拼"。这个方法效果不错，但问题也很棘手：为了最好的效果，你需要一个巨大、精心设计和标注的录音库；你无法灵活地改变声音风格；而且偶尔的拼接毛刺总会在最不该出现的时候冒出来。</p>
 
         <p>那么，有没有一种方法，既能享受数据驱动带来的自然度提升，又能拥有类似于共振峰合成的灵活性和可控性？答案是<strong>统计参数合成（Statistical Parametric Speech Synthesis, SPSS）</strong>。这一章的主角，就是开启了SPSS时代的<strong>隐马尔可夫模型（HMM）</strong>。</p>
+
+        <figure>
+            <svg role="img" aria-labelledby="fig-hmm-t fig-hmm-d" viewBox="0 0 800 260" xmlns="http://www.w3.org/2000/svg">
+                <title id="fig-hmm-t">音素的 left-to-right HMM：状态转移与 GMM 发射</title>
+                <desc id="fig-hmm-d">一个音素用若干左到右排列的隐状态建模，状态可自环并在相邻状态间向右转移；每个状态用高斯混合模型给出观测的发射概率。</desc>
+                <rect width="800" height="260" rx="16" fill="#faf8ff" />
+                <g stroke="#6d28d9" stroke-width="3" fill="none" marker-end="url(#fig-hmm-a)">
+                    <path d="M214 110 H 322" /><path d="M394 110 H 502" />
+                    <path d="M156 82 C 138 30, 222 30, 204 82" /><path d="M336 82 C 318 30, 402 30, 384 82" /><path d="M516 82 C 498 30, 582 30, 564 82" />
+                </g>
+                <g fill="#ede9fe" stroke="#8b5cf6" stroke-width="2">
+                    <circle cx="180" cy="110" r="34" /><circle cx="360" cy="110" r="34" /><circle cx="540" cy="110" r="34" />
+                </g>
+                <g font-family="system-ui,'PingFang SC',sans-serif" font-size="16" fill="#1e1b4b" text-anchor="middle">
+                    <text x="180" y="116">s₁</text><text x="360" y="116">s₂</text><text x="540" y="116">s₃</text>
+                </g>
+                <g stroke="#0ea5e9" stroke-width="2" fill="none">
+                    <path d="M140 214 Q 180 178 220 214" /><path d="M320 214 Q 360 178 400 214" /><path d="M500 214 Q 540 178 580 214" />
+                </g>
+                <g font-family="system-ui,'PingFang SC',sans-serif" font-size="12" fill="#6b7280" text-anchor="middle">
+                    <text x="360" y="248">每个状态的发射：GMM 给出观测（MFCC / F0 / 能量）的概率分布</text>
+                    <text x="700" y="110" fill="#4c1d95">自环 = 停留</text><text x="700" y="130" fill="#4c1d95">右箭头 = 推进</text>
+                </g>
+                <defs><marker id="fig-hmm-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6d28d9" /></marker></defs>
+            </svg>
+            <figcaption>HMM 参数合成的核心单元：一个音素被展开为左到右的状态链，自环控制时长、右侧转移推进发音，每个状态用 GMM 描述“该阶段会发出什么声学参数”。图中为 3 状态的示意拓扑，实际系统常用 3–5 个状态并叠加决策树聚类。</figcaption>
+        </figure>
 
         <h2>HMM如何给语音建模？</h2>
 
@@ -173,12 +202,23 @@
 
         <p>HMM统计参数合成在2000年代末到2010年代中期统治了TTS学术界，HTS工具包也是那个时期国际语音合成评测（Blizzard Challenge）中最基本的基准系统。但研究者们逐渐认识到，HMM的两大瓶颈——有限的数据建模能力（高斯假设）和依赖手工特征的局限性——需要一种更强大的模型来突破。此时，一个在图像和语音识别领域已经掀起革命的工具进入了TTS研究者的视野——<strong>深度神经网络（Deep Neural Networks, DNNs）</strong>。下一章，我们来看DNN如何接过HMM的接力棒，把参数合成的效果推上一个新的台阶。</p>
 
-        <div class="footer-nav">
+        <section aria-labelledby="refs-05">
+            <h2 id="refs-05">参考文献与出处</h2>
+            <ol class="refs">
+                <li>Yoshimura et al. <em>Simultaneous modeling of spectrum, pitch and duration in HMM-based speech synthesis</em>. Eurospeech, 1999.（HMM 参数合成的奠基工作）</li>
+                <li>Tokuda et al. <em>Speech parameter generation algorithms for HMM-based speech synthesis</em>. ICASSP, 2000. <a href="https://doi.org/10.1109/ICASSP.2000.861820">doi.org/10.1109/ICASSP.2000.861820</a>（MLPG 参数生成）</li>
+                <li>Zen, Tokuda &amp; Black. <em>Statistical parametric speech synthesis</em>. Speech Communication, 2009. <a href="https://doi.org/10.1016/j.specom.2009.04.004">doi.org/10.1016/j.specom.2009.04.004</a></li>
+            </ol>
+            <p>HTS 发布年份与上下文属性规模属章节陈述，具体数值随配置不同，文中已作为工程规模区间给出。</p>
+        </section>
+
+        <nav class="footer-nav" aria-label="章节导航">
             <a href="04.html">← 上一章</a>
             <a href="index.html">📖 返回目录</a>
             <a href="06.html">下一章 →</a>
-        </div>
-    </div>
+        </nav>
+    </article>
+    </main>
 </div>
 </div>
 </body>
