@@ -7,9 +7,10 @@
     <link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<a class="skip-link" href="#content">跳转至正文</a>
 <div class="double-border">
 <div class="container">
-    <div class="sidebar">
+    <nav class="sidebar" aria-label="课程目录">
         <h3>🤖 课程目录</h3>
         <ul class="chapter-list">
             <li><a href="01.html">第1章 课程导览：从机械到智能</a></li>
@@ -41,13 +42,41 @@
             <li><a href="27.html">第27章 2025-2026最新前沿</a></li>
             <li><a href="28.html">第28章 实战项目：构建个性化语音助手</a></li>
         </ul>
-    </div>
-    <div class="main-content">
-        <h2>第4章 拼接合成时代</h2>
+    </nav>
+    <main id="content" class="main-content">
+    <article>
+        <h1>第4章 拼接合成时代</h1>
 
         <p>大家好，我是你们的讲师。上一章我们讲了共振峰合成——用数学规则和物理模型"制造"语音。规则驱动的方法的好处是灵活可控，但天花板也很明显：合成出来的声音永远带着挥之不去的"电子感"，一听就是机器在说话。</p>
 
         <p>那么，有没有一种方法，直接用<strong>真人的录音</strong>来拼出任意句子？如果你需要说"今天天气真好"，就把"今"、"天"、"天"、"气"、"真"、"好"这几个字的录音拼到一起。这个想法听起来很简单，但真正做起来你会发现一系列棘手的问题：音与音之间怎么平滑过渡？语调和语速怎么调整？需要多大的录音库才能覆盖所有可能的单词组合？这一章，我们就来探索这条从"参数合成"到"数据驱动"的范式转换之路。</p>
+
+        <figure>
+            <svg role="img" aria-labelledby="fig-us-title fig-us-desc" viewBox="0 0 800 290" xmlns="http://www.w3.org/2000/svg">
+                <title id="fig-us-title">单元选择：在候选单元的带状图中找总代价最小的路径</title>
+                <desc id="fig-us-desc">顶部是目标单元序列，每一列是数据库中可行的候选录音；节点间的边代表拼接代价，最终取目标代价与拼接代价之和最小的路径。</desc>
+                <rect width="800" height="290" rx="16" fill="#faf8ff" />
+                <g font-family="system-ui,'PingFang SC',sans-serif" font-size="13" fill="#4c1d95" text-anchor="middle">
+                    <text x="130" y="28">目标单元 t₁</text><text x="330" y="28">目标单元 t₂</text><text x="530" y="28">目标单元 t₃</text><text x="720" y="28">目标单元 t₄</text>
+                </g>
+                <g stroke="#c4b5fd" stroke-width="1.5">
+                    <path d="M130 95 L330 145" /><path d="M130 145 L330 95" /><path d="M130 145 L330 195" /><path d="M130 195 L330 145" />
+                    <path d="M330 95 L530 145" /><path d="M330 145 L530 195" /><path d="M330 145 L530 95" /><path d="M330 195 L530 145" />
+                    <path d="M530 95 L720 145" /><path d="M530 145 L720 195" /><path d="M530 145 L720 95" /><path d="M530 195 L720 145" />
+                </g>
+                <path d="M130 145 L330 145 L530 145 L720 145" fill="none" stroke="#7c3aed" stroke-width="4" />
+                <g fill="#e0f2fe" stroke="#0ea5e9" stroke-width="2">
+                    <circle cx="130" cy="95" r="17" /><circle cx="130" cy="145" r="17" /><circle cx="130" cy="195" r="17" />
+                    <circle cx="330" cy="95" r="17" /><circle cx="330" cy="145" r="17" /><circle cx="330" cy="195" r="17" />
+                    <circle cx="530" cy="95" r="17" /><circle cx="530" cy="145" r="17" /><circle cx="530" cy="195" r="17" />
+                    <circle cx="720" cy="95" r="17" /><circle cx="720" cy="145" r="17" /><circle cx="720" cy="195" r="17" />
+                </g>
+                <g font-family="system-ui,'PingFang SC',sans-serif" font-size="12" fill="#6b7280" text-anchor="middle">
+                    <text x="230" y="250">细线：可选拼接（拼接代价）</text><text x="600" y="250">粗线：总代价最小的最优路径</text>
+                </g>
+            </svg>
+            <figcaption>单元选择的本质是在“候选录音带状图”上求最短路径：每个目标单元有一列候选（目标代价），相邻候选之间用拼接代价加权。图中只画出少量边，实际系统的候选数与边数远大于此。</figcaption>
+        </figure>
 
         <h2>从参数到数据：90年代的范式转变</h2>
 
@@ -188,12 +217,22 @@
 
         <p>拼接合成在1990年代到2010年代统治了TTS领域近二十年。它的辉煌证明了"数据驱动"的正确方向，但也暴露了"存储所有片段"这种方式的根本局限。下一章我们将看到，研究者们如何换一种方式思考——不再存储所有的语音片段，而是用统计模型来"学习"语音的本质规律。这就是HMM统计参数合成（Statistical Parametric Speech Synthesis, SPSS）的时代。</p>
 
-        <div class="footer-nav">
+        <section aria-labelledby="refs-04">
+            <h2 id="refs-04">参考文献与出处</h2>
+            <ol class="refs">
+                <li>Hunt, A. J. &amp; Black, A. W. <em>Unit selection in a concatenative speech synthesis system using a large speech database</em>. ICASSP, 1996. <a href="https://doi.org/10.1109/ICASSP.1996.541110">doi.org/10.1109/ICASSP.1996.541110</a></li>
+                <li>Moulines, E. &amp; Charpentier, F. <em>Pitch-synchronous waveform processing techniques for text-to-speech synthesis using diphones</em>. Speech Communication, 1990. <a href="https://doi.org/10.1016/0167-6393(90)90021-Z">doi.org/10.1016/0167-6393(90)90021-Z</a>（PSOLA）</li>
+            </ol>
+            <p>本章的音素、双音素数量与语料库规模区间为经验性工程数值，不同系统差异较大，已作为教学示意给出。</p>
+        </section>
+
+        <nav class="footer-nav" aria-label="章节导航">
             <a href="03.html">← 上一章</a>
             <a href="index.html">📖 返回目录</a>
             <a href="05.html">下一章 →</a>
-        </div>
-    </div>
+        </nav>
+    </article>
+    </main>
 </div>
 </div>
 </body>

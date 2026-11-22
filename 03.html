@@ -7,9 +7,10 @@
     <link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<a class="skip-link" href="#content">跳转至正文</a>
 <div class="double-border">
 <div class="container">
-    <div class="sidebar">
+    <nav class="sidebar" aria-label="课程目录">
         <h3>🤖 课程目录</h3>
         <ul class="chapter-list">
             <li><a href="01.html">第1章 课程导览：从机械到智能</a></li>
@@ -41,13 +42,41 @@
             <li><a href="27.html">第27章 2025-2026最新前沿</a></li>
             <li><a href="28.html">第28章 实战项目：构建个性化语音助手</a></li>
         </ul>
-    </div>
-    <div class="main-content">
-        <h2>第3章 早期TTS：共振峰合成</h2>
+    </nav>
+    <main id="content" class="main-content">
+    <article>
+        <h1>第3章 早期TTS：共振峰合成</h1>
 
         <p>大家好，我是你们的讲师。上一章我们打下了基础——语音如何从物理世界的连续声波变成计算机里的离散数字表示。现在，我们要正式开始TTS历史之旅了。第一站是1980年代，那是TTS技术从实验室走向实用化的起点。</p>
 
         <p>想象一下，你身处1985年，你对着一个比冰箱还大的计算机说了一句话，而它用机器人般的声音回应了你——在个人电脑都还是新鲜事物的年代，这听起来就像科幻成真了。今天回顾这段历史，共振峰合成可能显得简陋，但你会发现，它的核心思想——<strong>源-滤波器模型</strong>——至今仍深刻地影响着TTS的设计哲学。</p>
+
+        <figure>
+            <svg role="img" aria-labelledby="fig-sf-title fig-sf-desc" viewBox="0 0 800 260" xmlns="http://www.w3.org/2000/svg">
+                <title id="fig-sf-title">源-滤波器模型：语音 = 声源 × 声道滤波</title>
+                <desc id="fig-sf-desc">周期脉冲声源（浊音）或噪声声源（清音）选其一，经声道滤波器后输出语音；声源决定音高，滤波器（共振峰）决定音色。</desc>
+                <rect width="800" height="260" rx="16" fill="#faf8ff" />
+                <g fill="#ede9fe" stroke="#8b5cf6" stroke-width="2">
+                    <rect x="30" y="50" width="175" height="58" rx="12" /><rect x="30" y="152" width="175" height="58" rx="12" />
+                </g>
+                <g fill="#1e1b4b" font-family="system-ui,'PingFang SC',sans-serif" font-size="15" text-anchor="middle">
+                    <text x="117" y="78">周期脉冲声源</text><text x="117" y="97" font-size="12" fill="#6b7280">浊音：决定音高 F0</text>
+                    <text x="117" y="180">噪声声源</text><text x="117" y="199" font-size="12" fill="#6b7280">清音：无周期性</text>
+                </g>
+                <g stroke="#6d28d9" stroke-width="3" fill="none" marker-end="url(#fig-sf-a)">
+                    <path d="M208 79 C 255 79, 255 140, 296 140" /><path d="M208 181 C 255 181, 255 140, 296 140" />
+                </g>
+                <rect x="300" y="72" width="230" height="125" rx="14" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="2" />
+                <text x="415" y="100" text-anchor="middle" font-family="system-ui,'PingFang SC',sans-serif" font-size="15" fill="#1e1b4b">声道滤波器</text>
+                <polyline points="315,180 345,178 365,150 380,178 415,176 440,142 455,176 490,174 515,160" fill="none" stroke="#0ea5e9" stroke-width="2" />
+                <text x="415" y="196" text-anchor="middle" font-family="system-ui,'PingFang SC',sans-serif" font-size="12" fill="#6b7280">共振峰 F1 · F2 · F3</text>
+                <path d="M532 135 H 618" stroke="#6d28d9" stroke-width="3" fill="none" marker-end="url(#fig-sf-a)" />
+                <rect x="624" y="100" width="146" height="70" rx="12" fill="#dcfce7" stroke="#22c55e" stroke-width="2" />
+                <text x="697" y="140" text-anchor="middle" font-family="system-ui,'PingFang SC',sans-serif" font-size="15" fill="#1e1b4b">输出语音</text>
+                <defs><marker id="fig-sf-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6d28d9" /></marker></defs>
+            </svg>
+            <figcaption>源-滤波器模型把语音生成解耦为两个可独立调节的部分：换声源只改音高，换声道形状只改音色。中栏的共振峰包络为示意，用于说明“滤波器的谐振峰就是共振峰”，不代表具体元音的实测数值。</figcaption>
+        </figure>
 
         <h2>1980年代：语音合成的起点</h2>
 
@@ -164,12 +193,23 @@
 
         <p>共振峰合成在1980年代到1990年代初是TTS的主流范式。但研究者们越来越清楚地认识到：依赖规则的合成系统有一条"自然度天花板"，因为人的语音实在太复杂、太细碎了——连音、弱化、口音、个人习惯，所有这些都无法用有限的规则覆盖。要突破这个天花板，需要换一种思路：<strong>不靠规则，靠数据</strong>。这就是我们下一章要讲的主题——拼接合成（Concatenative Synthesis）。</p>
 
-        <div class="footer-nav">
+        <section aria-labelledby="refs-03">
+            <h2 id="refs-03">参考文献与出处</h2>
+            <ol class="refs">
+                <li>Fant, G. <em>Acoustic Theory of Speech Production</em>. Mouton, 1960.（源-滤波器模型的系统化提出）</li>
+                <li>Klatt, D. H. <em>Software for a cascade/parallel formant synthesizer</em>. JASA, 1980. <a href="https://doi.org/10.1121/1.387320">doi.org/10.1121/1.387320</a>（Klatt 合成器）</li>
+                <li>Klatt, D. H. &amp; Klatt, L. C. <em>Analysis, synthesis, and perception of voice quality variations among female and male talkers</em>. JASA, 1990. <a href="https://doi.org/10.1121/1.398894">doi.org/10.1121/1.398894</a></li>
+            </ol>
+            <p>本章对 1980 年代合成器史实的描述以上述原始文献为准；文中元音 F1/F2 数值表用于教学对比，来源已在正文标注。</p>
+        </section>
+
+        <nav class="footer-nav" aria-label="章节导航">
             <a href="02.html">← 上一章</a>
             <a href="index.html">📖 返回目录</a>
             <a href="04.html">下一章 →</a>
-        </div>
-    </div>
+        </nav>
+    </article>
+    </main>
 </div>
 </div>
 </body>
