@@ -7,9 +7,10 @@
     <link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<a class="skip-link" href="#content">跳转至正文</a>
 <div class="double-border">
 <div class="container">
-    <div class="sidebar">
+    <nav class="sidebar" aria-label="课程目录">
         <h3>🤖 课程目录</h3>
         <ul class="chapter-list">
             <li><a href="01.html">第1章 课程导览：从机械到智能</a></li>
@@ -41,15 +42,41 @@
             <li><a href="27.html">第27章 2025-2026最新前沿</a></li>
             <li><a href="28.html">第28章 实战项目：构建个性化语音助手</a></li>
         </ul>
-    </div>
-    <div class="main-content">
-        <h2>第14章 扩散模型崛起</h2>
+    </nav>
+    <main id="content" class="main-content">
+    <article>
+        <h1>第14章 扩散模型崛起</h1>
 
         <p>大家好，我是你们的讲师。如果说2016年的WaveNet是TTS领域的"一声惊雷"，那么2021年扩散模型进入TTS领域，就是一次"蓄力已久的火山喷发"。</p>
 
         <p>扩散模型（Diffusion Models）最初在图像生成领域取得了巨大成功——DALL-E、Stable Diffusion、Midjourney这些名字想必你已经听过。但你可能不知道的是，在2021-2022年，扩散模型也被迅速地应用到TTS领域，并且几乎立刻就击败了之前所有的生成范式。</p>
 
-        <h3>从图像生成借来的"杀手锏"</h3>
+        <figure>
+            <svg role="img" aria-labelledby="fig-diff-t fig-diff-d" viewBox="0 0 800 260" xmlns="http://www.w3.org/2000/svg">
+                <title id="fig-diff-t">扩散生成：前向加噪与反向去噪</title>
+                <desc id="fig-diff-d">前向过程从干净的梅尔频谱逐步加噪直到近似高斯噪声；反向过程在文本与时长条件下逐步去噪，网络每步预测噪声或分数。</desc>
+                <rect width="800" height="260" rx="16" fill="#faf8ff" />
+                <g fill="#dcfce7" stroke="#22c55e" stroke-width="2"><rect x="50" y="90" width="150" height="56" rx="12" /></g>
+                <g fill="#fee2e2" stroke="#ef4444" stroke-width="2"><rect x="600" y="90" width="150" height="56" rx="12" /></g>
+                <g fill="#1e1b4b" font-family="system-ui,'PingFang SC',sans-serif" font-size="13" text-anchor="middle">
+                    <text x="125" y="123">x₀ 干净梅尔</text><text x="675" y="123">x_T ≈ 高斯噪声</text>
+                </g>
+                <g fill="#c4b5fd"><circle cx="290" cy="112" r="6" /><circle cx="340" cy="96" r="6" /><circle cx="340" cy="128" r="6" /><circle cx="395" cy="104" r="6" /><circle cx="395" cy="120" r="6" /><circle cx="450" cy="112" r="6" /><circle cx="500" cy="100" r="6" /><circle cx="500" cy="124" r="6" /></g>
+                <path d="M205 118 H 592" stroke="#ef4444" stroke-width="2.5" fill="none" marker-end="url(#fig-diff-a)" />
+                <text x="400" y="82" text-anchor="middle" font-family="system-ui,'PingFang SC',sans-serif" font-size="12" fill="#991b1b">前向：逐步加噪 xₜ（训练时已知）</text>
+                <path d="M596 168 H 209" stroke="#22c55e" stroke-width="2.5" fill="none" marker-end="url(#fig-diff-b)" />
+                <text x="400" y="188" text-anchor="middle" font-family="system-ui,'PingFang SC',sans-serif" font-size="12" fill="#166534">反向：逐步去噪，网络预测噪声 ε 或分数</text>
+                <rect x="300" y="208" width="200" height="40" rx="10" fill="#fef9c3" stroke="#d97706" stroke-width="1.5" />
+                <text x="400" y="233" text-anchor="middle" font-family="system-ui,'PingFang SC',sans-serif" font-size="12" fill="#92400e">条件：文本 + 时长</text>
+                <defs>
+                    <marker id="fig-diff-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#ef4444" /></marker>
+                    <marker id="fig-diff-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#22c55e" /></marker>
+                </defs>
+            </svg>
+            <figcaption>扩散把生成拆成“先破坏再重建”：前向加噪有解析形式、训练时可直接采样任意时刻；反向去噪需要逐步迭代，因此采样步数是速度与质量的权衡点。图中噪声点为示意。</figcaption>
+        </figure>
+
+        <h2>从图像生成借来的"杀手锏"</h2>
 
         <p>扩散模型的基本思想非常直观：</p>
         <ul>
@@ -87,7 +114,7 @@
             <li><strong>架构自由：</strong>扩散模型的去噪网络可以是任何架构——U-Net、Transformer、ConvNet都可以。无需像流那样满足可逆性约束，也无需像GAN那样维护博弈平衡。</li>
         </ul>
 
-        <h3>Grad-TTS：第一个扩散TTS</h3>
+        <h2>Grad-TTS：第一个扩散TTS</h2>
 
         <p>2021年，来自三星莫斯科AI中心和Skolkovo科技学院的团队发表了Grad-TTS——这是第一个将扩散模型成功应用于TTS的工作。</p>
 
@@ -119,7 +146,7 @@
             <strong>扩散模型类比：</strong>想象你在画一幅素描。GAN的做法是一笔画完（可能在细节上粗糙）；自回归的做法是从左到右一笔一笔画，但不能回头修改；Flow的做法是把你的草图"固定变换"很多次得到成品。扩散模型的做法是：先画一个模糊的轮廓，然后一步一步细化——每次都问自己"这个地方是不是看起来不太对？"，然后修正一点。经过很多步这样的"自省-修正"循环，最终得到了非常精细的画作。这正是扩散模型"逐步精炼"的威力。
         </div>
 
-        <h3>NaturalSpeech系列</h3>
+        <h2>NaturalSpeech系列</h2>
 
         <p>微软亚洲研究院的NaturalSpeech系列是扩散模型TTS的最高成就之一。</p>
 
@@ -153,7 +180,7 @@
             <strong>扩散质量超越Tacotron 2的时刻：</strong>2022年，当NaturalSpeech 1的盲听测试结果出来时，研究团队自己都被震住了——MOS达到了4.50+，不仅追平了Tacotron 2（4.53），而且在高频细节和音色一致性上明显更好。更关键的是，NaturalSpeech 1是完全非自回归的，不会出现Tacotron 2的注意力崩溃问题。一位微软研究员在采访中回忆："当我们把NaturalSpeech 1生成的样本和Tacotron 2 + WaveNet放在一起对比时，所有人都一致认为NaturalSpeech更好。那一刻我们知道，扩散模型就是TTS的未来。"
         </div>
 
-        <h3>扩散 vs 自回归 vs 流</h3>
+        <h2>扩散 vs 自回归 vs 流</h2>
 
         <p>我们用一张表来对比三种范式的理论特性：</p>
 
@@ -216,7 +243,7 @@
 
         <p>为什么扩散模型的质量上限更高？核心在于"迭代精炼"。自回归和流都是"单步决定"的——给定输入，网络一次性输出结果。如果这一步预测错了，没有回头修改的机会。扩散模型不同：它把一个困难的生成任务分解成了T个简单的去噪步骤，每一步都只做微小的修正，累积起来却能产生非常精细的结果。这种"以小搏大"的策略，是扩散模型在生成质量上超越前代范式的根本原因。</p>
 
-        <h3>扩散的代价与优化</h3>
+        <h2>扩散的代价与优化</h2>
 
         <p>但扩散模型有一个明显的代价：<strong>多步采样太慢了</strong>。</p>
 
@@ -269,7 +296,7 @@ def ddim_sampling(model, shape, num_steps=50):
             <strong>踩坑实录：</strong>在一个智能客服TTS项目中，我们尝试部署一个基于扩散模型的TTS系统。扩散模型生成的语音在MOS评分上完胜了之前使用的FastSpeech 2 + HiFi-GAN方案（4.45 vs 4.20）。但在上线前的压测中发现了大问题：50步DDIM采样在V100上需要约80ms生成1秒语音，当并发请求达到100路时，GPU显存迅速见顶，延迟飙升到500ms以上。相比之下，HiFi-GAN生成1秒语音只需要6ms，同样100路并发毫无压力。最后我们不得不做了一套"混合架构"——对于常规请求使用FastSpeech 2 + HiFi-GAN（快但质量略低），对高优先级请求（如VIP用户的语音交互）使用扩散模型（慢但质量更高）。这个经历告诉我：<strong>学术界的"MOS最优"不等于工业界的"部署最优"</strong>，在真实产品中，质量和速度的取舍永远需要根据具体场景来定。
         </div>
 
-        <h3>扩散时代的TTS图景</h3>
+        <h2>扩散时代的TTS图景</h2>
 
         <p>到2024-2025年，扩散模型已经基本取代了之前的所有生成范式，成为TTS领域的主导技术。几乎所有2023年后发布的重要TTS系统都基于扩散模型或其变体：</p>
 
@@ -285,12 +312,23 @@ def ddim_sampling(model, shape, num_steps=50):
 
         <p>下一章开始，我们将进入第四部分——TTS工程实战。首先我们要面对一个本质问题：如何科学地评估TTS系统的质量？从MOS到自动化指标，再到A/B测试方法论，敬请期待。</p>
 
-        <div class="footer-nav">
+        <section aria-labelledby="refs-14">
+            <h2 id="refs-14">参考文献与出处</h2>
+            <ol class="refs">
+                <li>Ho, Jain &amp; Abbeel. <em>Denoising Diffusion Probabilistic Models</em>（DDPM）. arXiv:2006.11239, 2020. <a href="https://arxiv.org/abs/2006.11239">arxiv.org/abs/2006.11239</a></li>
+                <li>Song et al. <em>Score-Based Generative Modeling through Stochastic Differential Equations</em>. arXiv:2011.13456, 2020. <a href="https://arxiv.org/abs/2011.13456">arxiv.org/abs/2011.13456</a></li>
+                <li>Popov et al. <em>Grad-TTS: A Diffusion Probabilistic Model for Text-to-Speech</em>. arXiv:2105.06337, 2021. <a href="https://arxiv.org/abs/2105.06337">arxiv.org/abs/2105.06337</a></li>
+            </ol>
+            <p>采样步数与 RTF 随具体实现与硬件变化；章节中关于“扩散慢”的讨论为方案层面的权衡描述。</p>
+        </section>
+
+        <nav class="footer-nav" aria-label="章节导航">
             <a href="13.html">← 上一章</a>
             <a href="index.html">📖 返回目录</a>
             <a href="15.html">下一章 →</a>
-        </div>
-    </div>
+        </nav>
+    </article>
+    </main>
 </div>
 </div>
 </body>

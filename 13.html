@@ -7,9 +7,10 @@
     <link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<a class="skip-link" href="#content">跳转至正文</a>
 <div class="double-border">
 <div class="container">
-    <div class="sidebar">
+    <nav class="sidebar" aria-label="课程目录">
         <h3>🤖 课程目录</h3>
         <ul class="chapter-list">
             <li><a href="01.html">第1章 课程导览：从机械到智能</a></li>
@@ -41,15 +42,41 @@
             <li><a href="27.html">第27章 2025-2026最新前沿</a></li>
             <li><a href="28.html">第28章 实战项目：构建个性化语音助手</a></li>
         </ul>
-    </div>
-    <div class="main-content">
-        <h2>第13章 Glow-TTS与归一化流</h2>
+    </nav>
+    <main id="content" class="main-content">
+    <article>
+        <h1>第13章 Glow-TTS与归一化流</h1>
 
         <p>大家好，我是你们的讲师。在上一章讲解VITS时，我们已经接触到了"Flow"（归一化流）这个模块——它在VITS中起到了将文本先验分布映射到更灵活分布的作用。但归一化流本身是一个更为深刻的数学框架，而将流模型用到TTS的极致、去除所有"多余"组件的，是Glow-TTS。</p>
 
         <p>2020年，来自Kakao和首尔国立大学的团队发表了Glow-TTS。它的理念非常优雅：<strong>用归一化流直接建模频谱的条件分布，实现高质量、并行、稳定的TTS</strong>。</p>
 
-        <h3>一条不同的路径：可逆神经网络</h3>
+        <figure>
+            <svg role="img" aria-labelledby="fig-glow-t fig-glow-d" viewBox="0 0 800 250" xmlns="http://www.w3.org/2000/svg">
+                <title id="fig-glow-t">归一化流：在简单分布与梅尔分布之间做可逆变换</title>
+                <desc id="fig-glow-d">采样时从标准高斯扰动出发，经过一串可逆变换（由文本条件控制）映射为梅尔频谱；每个变换都可以反向，因此能精确计算对数似然并支持并行采样。</desc>
+                <rect width="800" height="250" rx="16" fill="#faf8ff" />
+                <g fill="#e0f2fe" stroke="#0ea5e9" stroke-width="2"><circle cx="140" cy="125" r="48" /></g>
+                <g fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"><rect x="330" y="85" width="140" height="80" rx="14" /></g>
+                <g fill="#fef9c3" stroke="#d97706" stroke-width="2"><rect x="580" y="85" width="150" height="80" rx="14" /></g>
+                <g font-family="system-ui,'PingFang SC',sans-serif" font-size="13" fill="#1e1b4b" text-anchor="middle">
+                    <text x="140" y="120">z ~ 高斯</text><text x="140" y="140" font-size="11" fill="#6b7280">简单、可采样</text>
+                    <text x="400" y="120">可逆变换 f</text><text x="400" y="140" font-size="11" fill="#6b7280">多步流、雅可比</text>
+                    <text x="655" y="120">梅尔频谱</text><text x="655" y="140" font-size="11" fill="#6b7280">目标分布</text>
+                </g>
+                <g stroke="#7c3aed" stroke-width="2.5" fill="none" marker-end="url(#fig-glow-a)"><path d="M198 110 H 324"  /><path d="M656 175 H 404" marker-end="url(#fig-glow-b)" /></g>
+                <text x="560" y="195" text-anchor="middle" font-family="system-ui,'PingFang SC',sans-serif" font-size="11" fill="#6b7280">反向：精确似然</text>
+                <text x="260" y="100" text-anchor="middle" font-family="system-ui,'PingFang SC',sans-serif" font-size="11" fill="#6b7280">正向采样</text>
+                <text x="400" y="228" text-anchor="middle" font-family="system-ui,'PingFang SC',sans-serif" font-size="12" fill="#6b7280">条件：文本与时长决定变换参数；对齐单调对应</text>
+                <defs>
+                    <marker id="fig-glow-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#7c3aed" /></marker>
+                    <marker id="fig-glow-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0ea5e9" /></marker>
+                </defs>
+            </svg>
+            <figcaption>归一化流的关键是“可逆”：同一组变换既能正向把噪声变成梅尔频谱（并行采样），又能反向把频谱映回噪声（精确算似然）。因此 Glow-TTS 不需要自回归也能保证对齐单调。图中以三个抽象块代替多层流。</figcaption>
+        </figure>
+
+        <h2>一条不同的路径：可逆神经网络</h2>
 
         <p>传统的神经网络（如RNN、CNN、Transformer）做的事情是：输入一个向量，通过一系列非线性变换，输出另一个向量。在这个过程中，信息的维度通常会变化，而且<strong>变换不可逆</strong>——给你一个隐藏层输出，你无法唯一地反推出输入是什么。</p>
 
@@ -82,7 +109,7 @@
 
         <p>这正好对应了TTS的需求：训练时我们需要"从真实数据中学习"，生成时我们需要"从噪声中合成"。</p>
 
-        <h3>Glow-TTS的架构</h3>
+        <h2>Glow-TTS的架构</h2>
 
         <p>Glow-TTS是基于Glow（Diederik Kingma在2018年提出的流模型）的TTS版本，它的架构非常简洁：</p>
 
@@ -123,7 +150,7 @@
             <strong>流的"前后一致"之美：</strong>VITS在训练时使用后验编码器（从真实波形提取隐变量），推理时使用先验编码器（从文本生成隐变量）——两个编码器在推理时是不同步的。Glow-TTS不需要后验编码器：训练时把频谱正向编码到高斯分布，推理时把高斯分布反向解码到频谱。正向和反向使用同一个Flow Decoder的同一套参数。这种"对称性"让Glow-TTS在理论上更干净，训练也更稳定。
         </div>
 
-        <h3>流 vs 自回归 vs GAN</h3>
+        <h2>流 vs 自回归 vs GAN</h2>
 
         <p>经过前面几章的讲解，我们已经接触了三种主要的TTS生成范式。现在来做一个系统性的对比：</p>
 
@@ -196,7 +223,7 @@
             <strong>一个有趣的实验：</strong>在Glow-TTS论文中，作者做了一个"插值实验"——在潜在空间中，从一个句子的编码z1线性插值到另一个句子的编码z2，然后解码听语音。结果发现：插值得到的语音确实在"音色"和"风格"上平滑过渡——前半句是第一个说话人的口音，中间模糊，后半句变成第二个说话人。这说明流的潜在空间学到了有意义的语义结构，这对多说话人建模和风格控制有重要的参考价值。
         </div>
 
-        <h3>归一化流在TTS中的遗产</h3>
+        <h2>归一化流在TTS中的遗产</h2>
 
         <p>归一化流在TTS领域的研究热度在2022年后有所下降——主要是因为扩散模型的出现提供了质量更高的替代方案。但流模型在TTS发展中留下了三个重要的遗产：</p>
 
@@ -226,12 +253,23 @@
 
         <p>而就在Glow-TTS发表的同一年，另一个更强大的生成范式开始在图像领域掀起风暴——扩散模型（Diffusion Models）。很快，这股风暴就刮到了TTS领域。下一章，我们就来讲述扩散模型在TTS中的崛起。</p>
 
-        <div class="footer-nav">
+        <section aria-labelledby="refs-13">
+            <h2 id="refs-13">参考文献与出处</h2>
+            <ol class="refs">
+                <li>Kim et al. <em>Glow-TTS: A Generative Flow for Text-to-Speech via Monotonic Alignment Search</em>. arXiv:2005.11129, 2020. <a href="https://arxiv.org/abs/2005.11129">arxiv.org/abs/2005.11129</a></li>
+                <li>Dinh, Krueger &amp; Bengio. <em>NICE: Non-linear Independent Components Estimation</em>. arXiv:1410.8516, 2014. <a href="https://arxiv.org/abs/1410.8516">arxiv.org/abs/1410.8516</a></li>
+                <li>Kingma &amp; Dhariwal. <em>Glow: Generative Flow with Invertible 1×1 Convolutions</em>. arXiv:1807.03039, 2018. <a href="https://arxiv.org/abs/1807.03039">arxiv.org/abs/1807.03039</a></li>
+            </ol>
+            <p>流、自回归、GAN 三类方法的对比为结构层面归纳；具体质量与速度随实现与数据变化。</p>
+        </section>
+
+        <nav class="footer-nav" aria-label="章节导航">
             <a href="12.html">← 上一章</a>
             <a href="index.html">📖 返回目录</a>
             <a href="14.html">下一章 →</a>
-        </div>
-    </div>
+        </nav>
+    </article>
+    </main>
 </div>
 </div>
 </body>

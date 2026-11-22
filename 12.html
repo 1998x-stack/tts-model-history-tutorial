@@ -7,9 +7,10 @@
     <link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<a class="skip-link" href="#content">跳转至正文</a>
 <div class="double-border">
 <div class="container">
-    <div class="sidebar">
+    <nav class="sidebar" aria-label="课程目录">
         <h3>🤖 课程目录</h3>
         <ul class="chapter-list">
             <li><a href="01.html">第1章 课程导览：从机械到智能</a></li>
@@ -41,15 +42,41 @@
             <li><a href="27.html">第27章 2025-2026最新前沿</a></li>
             <li><a href="28.html">第28章 实战项目：构建个性化语音助手</a></li>
         </ul>
-    </div>
-    <div class="main-content">
-        <h2>第12章 VITS：端到端一体化</h2>
+    </nav>
+    <main id="content" class="main-content">
+    <article>
+        <h1>第12章 VITS：端到端一体化</h1>
 
         <p>大家好，我是你们的讲师。在前面几章中，我们看到的TTS系统都遵循着一个"两阶段"流程：声学模型把文本变成梅尔频谱，然后声码器把频谱变成波形。这个流水线被证明是有效的——Tacotron 2 + WaveNet取得了MOS 4.53的成绩，FastSpeech 2 + HiFi-GAN也达到了实用水平。</p>
 
         <p>但总有人会问：<strong>为什么要保留梅尔频谱这个中间表示？</strong>能不能让模型直接从文本生成波形，完全跳过频谱？2021年6月，KAIST（韩国科学技术院）的团队在ICML上给出了肯定的答案——VITS（Variational Inference with adversarial learning for end-to-end Text-to-Speech）。</p>
 
-        <h3>能不能不要Mel频谱这个"中间人"？</h3>
+        <figure>
+            <svg role="img" aria-labelledby="fig-vits-t fig-vits-d" viewBox="0 0 800 300" xmlns="http://www.w3.org/2000/svg">
+                <title id="fig-vits-t">VITS：文本、潜在变量、声码器一体化</title>
+                <desc id="fig-vits-d">文本先验经可逆流与单调对齐得到潜在变量，再送入既是解码器又是声码器的模块生成波形；训练时另有后验编码器从真实梅尔提供潜在变量，并用随机时长预测器控制节奏。</desc>
+                <rect width="800" height="300" rx="16" fill="#faf8ff" />
+                <g fill="#ede9fe" stroke="#8b5cf6" stroke-width="2">
+                    <rect x="20" y="120" width="110" height="56" rx="12" /><rect x="165" y="120" width="150" height="56" rx="12" /><rect x="350" y="120" width="130" height="56" rx="12" /><rect x="515" y="120" width="150" height="56" rx="12" /><rect x="700" y="120" width="80" height="56" rx="12" />
+                </g>
+                <g fill="#1e1b4b" font-family="system-ui,'PingFang SC',sans-serif" font-size="12" text-anchor="middle">
+                    <text x="75" y="153">文本</text><text x="240" y="146">先验编码器 + 流</text><text x="415" y="146">MAS 单调对齐</text><text x="590" y="146">潜在变量 z</text><text x="740" y="153">波形</text>
+                </g>
+                <g stroke="#7c3aed" stroke-width="2.5" fill="none" marker-end="url(#fig-vits-a)">
+                    <path d="M132 148 H 161" /><path d="M317 148 H 346" /><path d="M482 148 H 511" /><path d="M667 148 H 696" />
+                </g>
+                <text x="590" y="198" text-anchor="middle" font-family="system-ui,'PingFang SC',sans-serif" font-size="11" fill="#166534">解码器 = 声码器</text>
+                <rect x="165" y="210" width="230" height="50" rx="10" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="1.5" stroke-dasharray="5 4" />
+                <text x="280" y="240" text-anchor="middle" font-family="system-ui,'PingFang SC',sans-serif" font-size="12" fill="#0c4a6e">后验编码器（仅训练：从真实梅尔）</text>
+                <rect x="430" y="210" width="230" height="50" rx="10" fill="#fef9c3" stroke="#d97706" stroke-width="1.5" />
+                <text x="545" y="240" text-anchor="middle" font-family="system-ui,'PingFang SC',sans-serif" font-size="12" fill="#92400e">随机时长预测器控制节奏</text>
+                <text x="400" y="288" text-anchor="middle" font-family="system-ui,'PingFang SC',sans-serif" font-size="12" fill="#6b7280">损失：重构（VAE）+ 对抗（GAN）+ 流，多任务联合优化</text>
+                <defs><marker id="fig-vits-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#7c3aed" /></marker></defs>
+            </svg>
+            <figcaption>VITS 把“文本→频谱→波形”的中间接口拿掉：潜在变量直接接一个兼任解码与声码的模块，并用单调对齐搜索确定文本与帧的对应。虚线框是只在训练时存在的后验分支。图中为结构示意，非层数细节。</figcaption>
+        </figure>
+
+        <h2>能不能不要Mel频谱这个"中间人"？</h2>
 
         <p>梅尔频谱虽然好用，但它有一个根本性的缺陷：它是<strong>人为设计的中间表示</strong>。梅尔刻度基于人耳听觉特性设计，在语音理解领域非常有效，但这并不意味着它对语音生成也是最优的。</p>
 
@@ -66,7 +93,7 @@
             <strong>核心洞察：</strong>VITS本质上回答了一个更根本的问题——"如果我们放弃设计梅尔频谱这个中间特征，让模型自己决定什么是'最好的中间表示'，会发生什么？"答案让人惊讶：模型学到的隐空间表示和梅尔频谱有一些相似性（也有时间和频率结构），但并不完全相同。在某些方面甚至比人工设计的梅尔频谱更高效（因为它是专门为生成任务优化的）。
         </div>
 
-        <h3>VITS的架构哲学</h3>
+        <h2>VITS的架构哲学</h2>
 
         <p>VITS的架构可以用一句话概括：<strong>VAE + Flow + GAN + Attention 的有机融合</strong>。</p>
 
@@ -79,7 +106,7 @@
             <li><strong>随机时长预测器（Stochastic Duration Predictor）：</strong>预测每个音素的时长分布（而不是一个确定值），从而在推理时采样不同的韵律模式。</li>
         </ul>
 
-        <h3>单调对齐搜索（MAS）</h3>
+        <h2>单调对齐搜索（MAS）</h2>
 
         <p>MAS是VITS最巧妙的设计之一。在FastSpeech中，我们需要MFA这样的外部工具来提取时长对齐信息。但VITS不需要——对齐是在训练过程中自动学习的。</p>
 
@@ -118,7 +145,7 @@ def mas(text_repr, z):
 
         <p>MAS的一个重要特性是它<strong>完全可微</strong>——虽然搜索本身是离散的，但一旦确定了最优路径，就可以通过这个路径来传播梯度，训练文本编码器和后验编码器。这让MAS成为了VITS端到端训练中的关键桥梁。</p>
 
-        <h3>随机时长预测器</h3>
+        <h2>随机时长预测器</h2>
 
         <p>与FastSpeech的确定性时长预测相比，VITS引入了<strong>随机时长预测器（Stochastic Duration Predictor）</strong>。它不是一个回归模型，而是一个条件概率分布——给定文本，预测每个音素时长的<strong>分布</strong>。</p>
 
@@ -128,7 +155,7 @@ def mas(text_repr, z):
             <strong>类比：</strong>确定性时长预测器相当于一个演员每次都用完全相同的节奏念台词——即使非常标准，但听起来"不像真人"。随机时长预测器则像一个有经验的演员，每次演出都略有不同的节奏变化——这才是"自然"的感觉。
         </div>
 
-        <h3>对抗训练与多任务损失</h3>
+        <h2>对抗训练与多任务损失</h2>
 
         <p>VITS的训练目标非常精细，由四部分损失组成：</p>
 
@@ -156,7 +183,7 @@ L_total = L_recon + λ_kl * L_kl + λ_adv * L_adv + λ_fm * L_fm</code></pre>
 
         <p>这四个损失项各司其职：重构损失保证波形的整体结构正确；KL散度约束隐空间的先验分布；对抗损失提升波形的真实感和高频细节；特征匹配损失稳定GAN训练。VITS成功的关键之一就是这个精细的损失平衡。</p>
 
-        <h3>VITS vs FastSpeech 2 vs Tacotron 2</h3>
+        <h2>VITS vs FastSpeech 2 vs Tacotron 2</h2>
 
         <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
 <table>
@@ -223,7 +250,7 @@ L_total = L_recon + λ_kl * L_kl + λ_adv * L_adv + λ_fm * L_fm</code></pre>
 
         <p>从对比表中可以看出VITS的综合优势：它在MOS上追平甚至超过了Tacotron 2，在速度上接近FastSpeech 2，同时保持了<strong>端到端的优雅性</strong>——一个模型、一次训练、直接从文本生成波形。</p>
 
-        <h3>VITS的开源生态</h3>
+        <h2>VITS的开源生态</h2>
 
         <p>VITS可能是TTS历史上<strong>开源社区最活跃</strong>的基座模型。它的影响力远远超出了论文本身：</p>
 
@@ -245,12 +272,22 @@ L_total = L_recon + λ_kl * L_kl + λ_adv * L_adv + λ_fm * L_fm</code></pre>
 
         <p>下一章，我们将深入探究Glow-TTS——一条通过归一化流实现高质量TTS的并行之路。</p>
 
-        <div class="footer-nav">
+        <section aria-labelledby="refs-12">
+            <h2 id="refs-12">参考文献与出处</h2>
+            <ol class="refs">
+                <li>Kim, Kong &amp; Son. <em>Conditional Variational Autoencoder with Adversarial Learning for End-to-End Text-to-Speech</em>（VITS）. arXiv:2106.06103, 2021. <a href="https://arxiv.org/abs/2106.06103">arxiv.org/abs/2106.06103</a></li>
+                <li>Kim et al. <em>Glow-TTS: A Generative Flow for Text-to-Speech via Monotonic Alignment Search</em>. arXiv:2005.11129, 2020. <a href="https://arxiv.org/abs/2005.11129">arxiv.org/abs/2005.11129</a>（MAS 来源）</li>
+            </ol>
+            <p>VITS 与 FastSpeech 2、Tacotron 2 的对比表中的指标取自各自原论文；训练与推理设置不同，数值仅供结构性对比。</p>
+        </section>
+
+        <nav class="footer-nav" aria-label="章节导航">
             <a href="11.html">← 上一章</a>
             <a href="index.html">📖 返回目录</a>
             <a href="13.html">下一章 →</a>
-        </div>
-    </div>
+        </nav>
+    </article>
+    </main>
 </div>
 </div>
 </body>
