@@ -7,9 +7,10 @@
     <link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<a class="skip-link" href="#content">跳转至正文</a>
 <div class="double-border">
 <div class="container">
-    <div class="sidebar">
+    <nav class="sidebar" aria-label="课程目录">
         <h3>🤖 课程目录</h3>
         <ul class="chapter-list">
             <li><a href="01.html">第1章 课程导览：从机械到智能</a></li>
@@ -41,9 +42,10 @@
             <li><a href="27.html">第27章 2025-2026最新前沿</a></li>
             <li><a href="28.html">第28章 实战项目：构建个性化语音助手</a></li>
         </ul>
-    </div>
-    <div class="main-content">
-        <h2>第19章 零样本语音克隆</h2>
+    </nav>
+    <main id="content" class="main-content">
+    <article>
+        <h1>第19章 零样本语音克隆</h1>
 
         <p>大家好，我是你们的讲师。今天这一章我们要聊的话题，可能是整个TTS领域近三年来最令人兴奋、也最令人不安的突破——<strong>零样本语音克隆（Zero-shot Voice Cloning）</strong>。</p>
 
@@ -55,7 +57,30 @@
             <strong>历史性时刻：</strong>VALL-E是第一个将TTS系统与大型语言模型（LLM）范式深度融合的工作。它巧妙地将语音信号转化为离散Token序列，然后用GPT风格的模型去预测下一个Token。这个"语音版GPT"的思路，开启了一条全新的技术路线。
         </div>
 
-        <h3>语音离散化：从波形到Token</h3>
+        <figure>
+            <svg role="img" aria-labelledby="fig-valle-t fig-valle-d" viewBox="0 0 800 250" xmlns="http://www.w3.org/2000/svg">
+                <title id="fig-valle-t">VALL-E：把零样本克隆变成条件语言模型任务</title>
+                <desc id="fig-valle-d">文本提示与几秒说话人音频先被神经编解码器变成离散 audio token，再让自回归语言模型在文本条件下预测这些 token，最后解码回克隆语音波形。</desc>
+                <rect width="800" height="250" rx="16" fill="#faf8ff" />
+                <g fill="#ede9fe" stroke="#8b5cf6" stroke-width="2">
+                    <rect x="20" y="100" width="170" height="64" rx="12" /><rect x="220" y="100" width="180" height="64" rx="12" /><rect x="430" y="100" width="180" height="64" rx="12" /><rect x="640" y="100" width="140" height="64" rx="12" />
+                </g>
+                <g fill="#1e1b4b" font-family="system-ui,'PingFang SC',sans-serif" font-size="12" text-anchor="middle">
+                    <text x="105" y="126">文本 + 3 秒</text><text x="105" y="145">说话人音频</text>
+                    <text x="310" y="126">神经编解码器</text><text x="310" y="145">音频 → token</text>
+                    <text x="520" y="126">自回归语言模型</text><text x="520" y="145">文本条件下预测 token</text>
+                    <text x="710" y="126">解码</text><text x="710" y="145">→ 克隆语音</text>
+                </g>
+                <g stroke="#7c3aed" stroke-width="2.5" fill="none" marker-end="url(#fig-valle-a)">
+                    <path d="M192 132 H 216" /><path d="M402 132 H 426" /><path d="M612 132 H 636" />
+                </g>
+                <text x="400" y="205" text-anchor="middle" font-family="system-ui,'PingFang SC',sans-serif" font-size="12" fill="#6b7280">把语音统一为离散 token 后，TTS 变成“在文本条件下续写 token”的语言模型任务</text>
+                <defs><marker id="fig-valle-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#7c3aed" /></marker></defs>
+            </svg>
+            <figcaption>VALL-E 的关键一步是把连续声学特征换成神经编解码器的离散 token，于是“克隆一段声音”变成“以文本为条件预测 token 序列”。图中只画骨干流程，未展开 RVQ 层与提示对齐细节。</figcaption>
+        </figure>
+
+        <h2>语音离散化：从波形到Token</h2>
 
         <p>VALL-E要做的第一件事，是把连续的声音信号变成离散的Token——就像文本LLM把文字变成Token一样。这需要一个<strong>神经音频编解码器（Neural Audio Codec）</strong>。</p>
 
@@ -115,7 +140,7 @@ class RVQ:
 
         <p>这种离散表示的最妙之处在于：它把连续、难以建模的音频信号，变成了LLM熟悉的离散Token序列。一旦语音变成了"语言"，我们就可以用语言建模的方式来做TTS了。</p>
 
-        <h3>VALL-E：把TTS变成语言模型任务</h3>
+        <h2>VALL-E：把TTS变成语言模型任务</h2>
 
         <p>VALL-E的核心思路令人拍案叫绝——它把TTS看作一个<strong>条件语言模型</strong>问题。给定一段文本和一段参考音频，模型要预测目标音频的离散Token序列。</p>
 
@@ -164,7 +189,7 @@ class VALL_E:
 
         <p>训练数据方面，微软用了<strong>超过5万小时</strong>的英文有声书数据（来自LibriLight数据集，包含7000多位说话人）。这个数字是此前最大TTS数据集的几十倍。VALL-E证明了：在TTS领域，"更大"同样意味着"更强"——只要数据够多，零样本泛化能力就会自然涌现。</p>
 
-        <h3>零样本克隆的能力与局限</h3>
+        <h2>零样本克隆的能力与局限</h2>
 
         <p>VALL-E到底能做什么，不能做什么？让我们来客观评估一下：</p>
 
@@ -218,7 +243,7 @@ class VALL_E:
             <strong>经验之谈：</strong>如果你在实际项目中使用VALL-E类模型，强烈建议对参考音频做预处理——去除背景噪声、截取干净的语音片段、确保参考音频与目标文本的语速相近。参考音频的质量直接决定了克隆效果的天花板。
         </div>
 
-        <h3>VALL-E 2与RepCodec</h3>
+        <h2>VALL-E 2与RepCodec</h2>
 
         <p>VALL-E 2（微软，2024年中期发布）是对VALL-E的全面改进。它主要解决了两个核心问题：</p>
 
@@ -231,7 +256,7 @@ class VALL_E:
 
         <p>与此同时，学术界和工业界也在探索其他编解码方案。例如谷歌的<strong>SoundStream</strong>（EnCodec的同期工作）和<strong>HuBERT-Kmeans</strong>（用自监督语音特征做离散化），它们为语音Token化提供了不同的视角。还有值得一提的<strong>AudioLM</strong>（谷歌，2022），它虽然没有直接用于TTS，但率先验证了"用纯语言模型做音频生成"这个思路是可行的。</p>
 
-        <h3>开源克隆方案</h3>
+        <h2>开源克隆方案</h2>
 
         <p>VALL-E发布后，开源社区迅速跟进，涌现出一系列实用的克隆工具：</p>
 
@@ -290,7 +315,7 @@ class VALL_E:
             <strong>重要的伦理提醒：</strong>零样本语音克隆是一把双刃剑。它赋予了内容创作者强大的工具，但同时带来了严重的深度伪造（Deepfake）风险。2023年以来，已经出现多起利用语音克隆技术进行诈骗的案例——犯罪分子克隆受害者亲友的声音，打电话要求转账。Google、微软等公司已经联合研究语音水印技术（如AudioSeal），在AI生成音频中嵌入人耳不可感知的数字水印。作为TTS技术的从业者，我们有责任确保这项技术被用在建设性而非破坏性的场景中。请牢记：<strong>在克隆任何人的声音之前，获得明确的知情同意是不可逾越的底线。</strong>
         </div>
 
-        <h3>语音克隆的伦理边界</h3>
+        <h2>语音克隆的伦理边界</h2>
 
         <p>关于语音克隆的伦理问题，我想从三个层面来探讨：</p>
 
@@ -304,12 +329,23 @@ class VALL_E:
 
         <p>下一章，我们将转向另一个改变格局的技术——<strong>流匹配（Flow Matching）</strong>。如果说零样本克隆解决了"怎样复制声音"的问题，那么流匹配解决的是"怎样又快又好地合成声音"的问题。它正在成为2025-2026年TTS领域的绝对主流方案。我们下一章见！</p>
 
-        <div class="footer-nav">
+        <section aria-labelledby="refs-19">
+            <h2 id="refs-19">参考文献与出处</h2>
+            <ol class="refs">
+                <li>Wang et al. <em>Neural Codec Language Models are Zero-Shot Text to Speech Synthesizers</em>（VALL-E）. arXiv:2301.02111, 2023. <a href="https://arxiv.org/abs/2301.02111">arxiv.org/abs/2301.02111</a></li>
+                <li>Zeghidour et al. <em>SoundStream: An End-to-End Neural Audio Codec</em>. arXiv:2107.03312, 2021. <a href="https://arxiv.org/abs/2107.03312">arxiv.org/abs/2107.03312</a></li>
+                <li>Défossez et al. <em>High Fidelity Neural Audio Compression</em>（EnCodec）. arXiv:2210.13438, 2022. <a href="https://arxiv.org/abs/2210.13438">arxiv.org/abs/2210.13438</a></li>
+            </ol>
+            <p>“3 秒克隆”为宣传口径与实验设置的概括；克隆质量随提示长度、语言与录音条件变化，章节中的听感描述属定性说明。</p>
+        </section>
+
+        <nav class="footer-nav" aria-label="章节导航">
             <a href="18.html">← 上一章</a>
             <a href="index.html">📖 返回目录</a>
             <a href="20.html">下一章 →</a>
-        </div>
-    </div>
+        </nav>
+    </article>
+    </main>
 </div>
 </div>
 </body>

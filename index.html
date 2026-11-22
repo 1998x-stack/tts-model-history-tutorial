@@ -278,21 +278,63 @@
             border-radius: 20px;
             margin: 1rem 0;
         }
+        .skip-link { position: absolute; left: -999px; z-index: 100; background: #2b7a4b; color: #fff; padding: 10px 16px; text-decoration: none; border-radius: 0 0 12px 0; }
+        .skip-link:focus { left: 0; }
+        .toc { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0 0 1.2rem; }
+        .toc a { color: #2b7a4b; font-weight: 600; text-decoration: none; padding: 0.2rem 0.8rem; border: 1px solid #b8d9b0; border-radius: 30px; }
+        main h2 { color: #1f4d33; font-size: 1.5rem; margin: 1.6rem 0 0.6rem; }
+        figure { margin: 1.2rem 0; padding: 1rem; background: #f6fbf3; border: 1px solid #d4e8d0; border-radius: 24px; }
+        figure svg { display: block; width: 100%; height: auto; }
+        figcaption { margin-top: 0.6rem; color: #3f6b4a; font-size: 0.9rem; line-height: 1.7; }
+        a:focus-visible { outline: 3px solid #2b7a4b; outline-offset: 2px; }
     </style>
 </head>
 <body>
-<div class="container">
+<a class="skip-link" href="#content">跳转至正文</a>
+<main id="content" class="container">
+    <nav class="toc" aria-label="页面目录">
+        <a href="#map">课程地图</a><a href="#stages">全部章节</a><a href="#howto">如何学习</a>
+    </nav>
     <div class="header">
         <h1><span class="emoji"></span><span class="title-text"></span></h1>
         <div class="sub"></div>
     </div>
 
-    <div id="cardContainer" class="course-grid"></div>
+    <section id="map" aria-labelledby="map-h">
+        <h2 id="map-h">课程地图：六个阶段</h2>
+        <figure>
+            <svg role="img" aria-labelledby="fig-map-t fig-map-d" viewBox="0 0 800 200" xmlns="http://www.w3.org/2000/svg">
+                <title id="fig-map-t">TTS 模型发展史课程的六个阶段</title>
+                <desc id="fig-map-d">课程按阶段分为六块：01–07 基础与早期合成，08–11 深度学习破晓，12–14 端到端新范式，15–18 工程实践，19–22 前沿能力，23–28 生态与实战。</desc>
+                <rect width="800" height="200" rx="16" fill="#faf8ff" />
+                <rect x="20" y="55" width="118" height="110" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2" /><rect x="148" y="55" width="118" height="110" rx="12" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="2" /><rect x="276" y="55" width="118" height="110" rx="12" fill="#fef9c3" stroke="#d97706" stroke-width="2" /><rect x="404" y="55" width="118" height="110" rx="12" fill="#dcfce7" stroke="#22c55e" stroke-width="2" /><rect x="532" y="55" width="118" height="110" rx="12" fill="#fce7f3" stroke="#db2777" stroke-width="2" /><rect x="660" y="55" width="118" height="110" rx="12" fill="#e0e7ff" stroke="#6366f1" stroke-width="2" />
+                <g font-family="system-ui,'PingFang SC',sans-serif" text-anchor="middle">
+                    <text x="79" y="90"><tspan x="79" font-size="13" fill="#4c1d95">01–07</tspan><tspan x="79" dy="22" font-size="12" fill="#1e293b">基础与早期合成</tspan><tspan x="79" dy="20" font-size="10" fill="#6b7280">共振峰·拼接·HMM</tspan></text>
+                    <text x="207" y="90"><tspan x="207" font-size="13" fill="#0c4a6e">08–11</tspan><tspan x="207" dy="22" font-size="12" fill="#1e293b">深度学习破晓</tspan><tspan x="207" dy="20" font-size="10" fill="#6b7280">WaveNet·Tacotron</tspan></text>
+                    <text x="335" y="90"><tspan x="335" font-size="13" fill="#92400e">12–14</tspan><tspan x="335" dy="22" font-size="12" fill="#1e293b">端到端新范式</tspan><tspan x="335" dy="20" font-size="10" fill="#6b7280">VITS·流·扩散</tspan></text>
+                    <text x="463" y="90"><tspan x="463" font-size="13" fill="#166534">15–18</tspan><tspan x="463" dy="22" font-size="12" fill="#1e293b">工程实践</tspan><tspan x="463" dy="20" font-size="10" fill="#6b7280">评测·加速·前端</tspan></text>
+                    <text x="591" y="90"><tspan x="591" font-size="13" fill="#9d174d">19–22</tspan><tspan x="591" dy="22" font-size="12" fill="#1e293b">前沿能力</tspan><tspan x="591" dy="20" font-size="10" fill="#6b7280">克隆·流匹配·情感</tspan></text>
+                    <text x="719" y="90"><tspan x="719" font-size="13" fill="#3730a3">23–28</tspan><tspan x="719" dy="22" font-size="12" fill="#1e293b">生态与实战</tspan><tspan x="719" dy="20" font-size="10" fill="#6b7280">开源·训练·全双工</tspan></text>
+                </g>
+            </svg>
+            <figcaption>六个阶段按“先理解痛点、再学方案”的顺序排布：前两段打基础与前史，中间三段是深度学习主流架构，最后一段落到开源生态与实战项目。</figcaption>
+        </figure>
+    </section>
+
+    <section id="stages" aria-labelledby="stages-h">
+        <h2 id="stages-h">全部章节</h2>
+        <div id="cardContainer" class="course-grid"></div>
+    </section>
+
+    <section id="howto" aria-labelledby="howto-h">
+        <h2 id="howto-h">如何学习这门课</h2>
+        <p>建议按顺序推进；每章配有对比表与伪代码，关键模型配结构图。先弄清楚“上一代留下什么痛点”，再看新方法如何回应。若只关心某个专题，可从地图中对应阶段直接进入。</p>
+    </section>
 
     <div style="text-align:center;">
         <div class="footer"></div>
     </div>
-</div>
+</main>
 
 <script>
     (function() {
