@@ -7,9 +7,10 @@
     <link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<a class="skip-link" href="#content">跳转至正文</a>
 <div class="double-border">
 <div class="container">
-    <div class="sidebar">
+    <nav class="sidebar" aria-label="课程目录">
         <h3>🤖 课程目录</h3>
         <ul class="chapter-list">
             <li><a href="01.html">第1章 课程导览：从机械到智能</a></li>
@@ -41,9 +42,10 @@
             <li><a href="27.html">第27章 2025-2026最新前沿</a></li>
             <li><a href="28.html">第28章 实战项目：构建个性化语音助手</a></li>
         </ul>
-    </div>
-    <div class="main-content">
-        <h2>第10章 神经声码器大爆发</h2>
+    </nav>
+    <main id="content" class="main-content">
+    <article>
+        <h1>第10章 神经声码器大爆发</h1>
 
         <p>大家好，我是你们的讲师。上一章我们讲到Tacotron 2用WaveNet作为声码器，把MOS提高到了4.53。但WaveNet有一个致命问题——"慢"。生成1秒音频需要2分钟，这基本宣判了它在实时场景中的死刑。</p>
 
@@ -51,7 +53,30 @@
 
         <p>这章我们就来回顾这场"速度革命"。</p>
 
-        <h3>从"分钟级"到"毫秒级"的速度革命</h3>
+        <figure>
+            <svg role="img" aria-labelledby="fig-voc-t fig-voc-d" viewBox="0 0 800 280" xmlns="http://www.w3.org/2000/svg">
+                <title id="fig-voc-t">神经声码器：把梅尔频谱还原为波形，以及速度的两条路线</title>
+                <desc id="fig-voc-d">梅尔频谱送入声码器得到波形；自回归路线逐点生成很慢，GAN 并行路线一次生成整段波形很快，因而把延迟降到近实时。</desc>
+                <rect width="800" height="280" rx="16" fill="#faf8ff" />
+                <g fill="#ede9fe" stroke="#8b5cf6" stroke-width="2">
+                    <rect x="40" y="50" width="160" height="60" rx="12" /><rect x="320" y="42" width="160" height="76" rx="12" /><rect x="600" y="50" width="160" height="60" rx="12" />
+                </g>
+                <g fill="#1e1b4b" font-family="system-ui,'PingFang SC',sans-serif" font-size="14" text-anchor="middle">
+                    <text x="120" y="86">梅尔频谱</text><text x="400" y="86">声码器</text><text x="680" y="86">波形</text>
+                </g>
+                <g stroke="#7c3aed" stroke-width="3" fill="none" marker-end="url(#fig-voc-a)"><path d="M202 80 H 314" /><path d="M482 80 H 594" /></g>
+                <text x="400" y="160" text-anchor="middle" font-family="system-ui,'PingFang SC',sans-serif" font-size="13" fill="#6d28d9">两条速度路线（越靠右越快）</text>
+                <rect x="120" y="180" width="240" height="34" rx="8" fill="#fee2e2" stroke="#ef4444" stroke-width="1.5" />
+                <text x="240" y="202" text-anchor="middle" font-family="system-ui,'PingFang SC',sans-serif" font-size="13" fill="#991b1b">自回归：WaveRNN（逐点）</text>
+                <rect x="440" y="180" width="240" height="34" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="1.5" />
+                <text x="560" y="202" text-anchor="middle" font-family="system-ui,'PingFang SC',sans-serif" font-size="13" fill="#166534">并行/GAN：MelGAN / HiFi-GAN</text>
+                <text x="400" y="248" text-anchor="middle" font-family="system-ui,'PingFang SC',sans-serif" font-size="12" fill="#6b7280">去自回归 + 对抗训练是把延迟从“分钟级”拉到“毫秒级”的关键</text>
+                <defs><marker id="fig-voc-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#7c3aed" /></marker></defs>
+            </svg>
+            <figcaption>声码器负责“把频谱变成听得见的波形”，它的速度直接决定系统延迟。上排是统一接口，下排对比两条路线：自回归逐点生成质量高但慢，GAN 并行生成快且质量赶上了前者。图中速度仅作方向性示意。</figcaption>
+        </figure>
+
+        <h2>从"分钟级"到"毫秒级"的速度革命</h2>
 
         <p>我们先看一张RTF（Real-Time Factor）对比表，感受一下这场革命有多剧烈：</p>
 
@@ -126,7 +151,7 @@
             <strong>RTF解读：</strong>RTF=0.006意味着生成1秒音频需要6毫秒，也就是可以"跑"167倍实时。换句话说，V100 GPU上1秒钟可以生成167秒的语音。从"2分钟生成1秒"到"1秒生成167秒"，这个跨越是声码器研究最令人惊叹的成就。
         </div>
 
-        <h3>WaveRNN：在WaveNet内部做手术</h3>
+        <h2>WaveRNN：在WaveNet内部做手术</h2>
 
         <p>WaveRNN（2018年2月，Google DeepMind）的思路是：不要完全抛弃WaveNet的架构，而是在它内部做"微创手术"来加速。</p>
 
@@ -150,7 +175,7 @@
 
         <p>最终，WaveRNN相比WaveNet实现了约10倍加速，而MOS只下降了微不足道的0.02分。这是非常出色的成绩，但10倍加速仍然不够——生成1秒音频还是需要12秒左右。</p>
 
-        <h3>MelGAN：第一个GAN声码器</h3>
+        <h2>MelGAN：第一个GAN声码器</h2>
 
         <p>2019年10月，MelGAN（来自NVIDI和合作者）突然杀了出来。它的理念完全不同于WaveNet和WaveRNN——不要自回归了，我们用<strong>生成对抗网络（GAN）</strong>一次性生成整段波形。</p>
 
@@ -167,7 +192,7 @@
             <strong>GAN的奇妙之处：</strong>训练MelGAN时，生成器的目标是"骗过判别器"，而判别器的目标是"找出生成的和真实的区别"。这个对抗过程会产生一个有趣的副作用：生成器会主动强化那些"人耳敏感但损失函数不关心"的细节——比如高频的摩擦音（/s/, /f/等）。因为判别器会注意到：真实录音的摩擦音有某种精细的频谱结构，而生成器合成的摩擦音听起来"糊"的。于是生成器被迫学会生成更逼真的摩擦音细节。这就是为什么GAN声码器虽然MOS略低，但听感上在某些方面反而比参数声码器更自然。
         </div>
 
-        <h3>Parallel WaveGAN：GGAN与流结合</h3>
+        <h2>Parallel WaveGAN：GGAN与流结合</h2>
 
         <p>2020年1月，Parallel WaveGAN（其中核心作者来自Google Japan和LINE Corp）提出了一个聪明的方案：结合GAN损失和频谱损失来训练一个非自回归的流模型。</p>
 
@@ -195,7 +220,7 @@ L_fm = Σ_l ||D_l(x) - D_l(x_hat)||_1
 # 总损失
 L_total = L_stft + λ_adv * L_adv + λ_fm * L_fm</code></pre>
 
-        <h3>HiFi-GAN的统治时代</h3>
+        <h2>HiFi-GAN的统治时代</h2>
 
         <p>2020年10月，来自Kakao的HiFi-GAN横空出世。这是一个在质量和速度上都达到顶峰的GAN声码器，在此后的几年里，它成为了工业界的事实标准。</p>
 
@@ -237,7 +262,7 @@ class MultiPeriodDiscriminator:
             <strong>HiFi-GAN的统治力：</strong>从2020年发布到现在（2026年），HiFi-GAN及其变体仍然是工业界使用最广泛的神经声码器。无论是Cozo的CosyVoice、阿里的ChatTTS还是微软的NaturalSpeech系列，在需要声码器时，HiFi-GAN往往是第一选择。它"质量够好、速度够快、部署够简单"这三个特性，让它在学术界涌现的一波波新声码器中始终占据着"工业标准"的地位。用一位工业界TTS工程师的话说："你可以随便换声学模型，声码器用HiFi-GAN就对了。"
         </div>
 
-        <h3>BigVGAN与后续</h3>
+        <h2>BigVGAN与后续</h2>
 
         <p>2022年底，NVIDIA发布了BigVGAN，可以看作是HiFi-GAN的"放大版"：用更大的模型、更多的训练数据、更精细的周期设计，获得了更好的泛化能力和更高的MOS。BigVGAN也引入了<strong>Anti-Aliased多周期判别器</strong>和<strong>Snake激活函数</strong>——一种周期性激活函数，天生适合建模音频信号的周期结构。</p>
 
@@ -257,12 +282,25 @@ def snake(x, alpha):
 
         <p>好了，声码器的发展脉络就梳理到这里。下一章，我们要把视角转回声学模型——但这次，我们要解决一个更根本的问题：Tacotron 2的自回归生成太慢了，能不能把声学模型也变成并行的？FastSpeech给出了肯定的答案。</p>
 
-        <div class="footer-nav">
+        <section aria-labelledby="refs-10">
+            <h2 id="refs-10">参考文献与出处</h2>
+            <ol class="refs">
+                <li>Kalchbrenner et al. <em>Efficient Neural Audio Synthesis</em>（WaveRNN）. arXiv:1802.08435, 2018. <a href="https://arxiv.org/abs/1802.08435">arxiv.org/abs/1802.08435</a></li>
+                <li>Kumar et al. <em>MelGAN: Generative Adversarial Networks for Conditional Waveform Synthesis</em>. arXiv:1910.06711, 2019. <a href="https://arxiv.org/abs/1910.06711">arxiv.org/abs/1910.06711</a></li>
+                <li>Yamamoto et al. <em>Parallel WaveGAN</em>. arXiv:1910.11480, 2019. <a href="https://arxiv.org/abs/1910.11480">arxiv.org/abs/1910.11480</a></li>
+                <li>Kong et al. <em>HiFi-GAN: Generative Adversarial Networks for Efficient and High Fidelity Speech Synthesis</em>. arXiv:2010.05646, 2020. <a href="https://arxiv.org/abs/2010.05646">arxiv.org/abs/2010.05646</a></li>
+                <li>Lee et al. <em>BigVGAN</em>. arXiv:2206.04658, 2022. <a href="https://arxiv.org/abs/2206.04658">arxiv.org/abs/2206.04658</a></li>
+            </ol>
+            <p>各声码器的实时因子（RTF）与 MOS 随硬件、批次与实现不同，章节中的“分钟级/毫秒级”为方向性描述，不代表统一基准下的测得值。</p>
+        </section>
+
+        <nav class="footer-nav" aria-label="章节导航">
             <a href="09.html">← 上一章</a>
             <a href="index.html">📖 返回目录</a>
             <a href="11.html">下一章 →</a>
-        </div>
-    </div>
+        </nav>
+    </article>
+    </main>
 </div>
 </div>
 </body>

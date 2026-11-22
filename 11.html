@@ -7,9 +7,10 @@
     <link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<a class="skip-link" href="#content">跳转至正文</a>
 <div class="double-border">
 <div class="container">
-    <div class="sidebar">
+    <nav class="sidebar" aria-label="课程目录">
         <h3>🤖 课程目录</h3>
         <ul class="chapter-list">
             <li><a href="01.html">第1章 课程导览：从机械到智能</a></li>
@@ -41,15 +42,38 @@
             <li><a href="27.html">第27章 2025-2026最新前沿</a></li>
             <li><a href="28.html">第28章 实战项目：构建个性化语音助手</a></li>
         </ul>
-    </div>
-    <div class="main-content">
-        <h2>第11章 FastSpeech：并行合成革命</h2>
+    </nav>
+    <main id="content" class="main-content">
+    <article>
+        <h1>第11章 FastSpeech：并行合成革命</h1>
 
         <p>大家好，我是你们的讲师。上一章我们讲声码器从"分钟级"进化到了"毫秒级"。但声码器只是TTS流水线的一半——另一半是声学模型，而当时最好的声学模型Tacotron 2还是一个自回归架构。解码器逐帧生成梅尔频谱，每生成一帧都要等上一帧的输出。</p>
 
         <p>2019年，来自微软和浙江大学的团队发表了FastSpeech，打出了"非自回归并行合成"这面大旗。它的口号很简单：<strong>不要逐帧生成，要一次性生成全部</strong>。</p>
 
-        <h3>自回归的三大罪状</h3>
+        <figure>
+            <svg role="img" aria-labelledby="fig-fs-t fig-fs-d" viewBox="0 0 800 250" xmlns="http://www.w3.org/2000/svg">
+                <title id="fig-fs-t">FastSpeech：用时长预测器 + 长度调节器实现并行合成</title>
+                <desc id="fig-fs-d">音素序列先由时长预测器给出每个音素的帧数，长度调节器再按帧数把音素表示展开为帧级序列，最后并行声学模型一次输出整段梅尔频谱。</desc>
+                <rect width="800" height="250" rx="16" fill="#faf8ff" />
+                <g fill="#ede9fe" stroke="#8b5cf6" stroke-width="2">
+                    <rect x="20" y="92" width="120" height="56" rx="12" /><rect x="165" y="92" width="150" height="56" rx="12" /><rect x="340" y="92" width="170" height="56" rx="12" /><rect x="535" y="92" width="120" height="56" rx="12" /><rect x="680" y="92" width="100" height="56" rx="12" />
+                </g>
+                <g fill="#1e1b4b" font-family="system-ui,'PingFang SC',sans-serif" font-size="12" text-anchor="middle">
+                    <text x="80" y="125">音素序列</text><text x="240" y="118">时长预测器</text><text x="425" y="118">长度调节器 expand</text><text x="595" y="125">并行声学模型</text><text x="730" y="125">梅尔频谱</text>
+                </g>
+                <g stroke="#7c3aed" stroke-width="2.5" fill="none" marker-end="url(#fig-fs-a)">
+                    <path d="M142 120 H 161" /><path d="M317 120 H 336" /><path d="M512 120 H 531" /><path d="M657 120 H 676" />
+                </g>
+                <text x="240" y="70" text-anchor="middle" font-family="system-ui,'PingFang SC',sans-serif" font-size="11" fill="#6b7280">每音素帧数 [2,5,6,6,1]</text>
+                <text x="425" y="70" text-anchor="middle" font-family="system-ui,'PingFang SC',sans-serif" font-size="11" fill="#6b7280">重复对齐，无自回归</text>
+                <text x="400" y="205" text-anchor="middle" font-family="system-ui,'PingFang SC',sans-serif" font-size="12" fill="#6b7280">时长由独立模型预测，因此整个声学模型可一次前向并行计算</text>
+                <defs><marker id="fig-fs-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#7c3aed" /></marker></defs>
+            </svg>
+            <figcaption>FastSpeech 把“逐帧决定何时停”换成“先预测每个音素占多少帧，再按帧数展开”：长度调节器把音素级序列拉成帧级序列，声学模型因此可以并行输出整段梅尔频谱。图中间隔与帧数为示意。</figcaption>
+        </figure>
+
+        <h2>自回归的三大罪状</h2>
 
         <p>在讲FastSpeech之前，我们得先聊聊自回归TTS（也就是Tacotron 2）的三大问题。这些问题在Tacotron 2发布时就已经存在，只是当时大家沉浸在"MOS 4.53"的喜悦中，暂时忽略了它们。</p>
 
@@ -63,7 +87,7 @@
             <strong>关键洞察：</strong>自回归TTS的这三个问题有一个共同的根源——<strong>时长和文本的对齐是隐式学习的</strong>。在Tacotron中，注意力机制同时承担了两个任务："决定读到哪里了"和"决定怎么发音"。这导致注意力既要做位置对齐又要做内容选择，容易混淆。FastSpeech的核心思路就是把"对齐"显式化。
         </div>
 
-        <h3>FastSpeech的核心创新</h3>
+        <h2>FastSpeech的核心创新</h2>
 
         <p>FastSpeech的架构设计围绕一个核心理念：<strong>把"音素到梅尔帧的时长映射"显式建模出来</strong>。它包含三个关键组件：</p>
 
@@ -106,7 +130,7 @@ def length_regulator(hidden_states, duration):
             <li><strong>稳定可靠：</strong>不再有注意力崩溃问题，因为根本没有注意力——对齐是显式通过时长来控制的。</li>
         </ul>
 
-        <h3>知识蒸馏训练</h3>
+        <h2>知识蒸馏训练</h2>
 
         <p>FastSpeech有一个关键的训练细节：<strong>它需要一个预训练的Teacher模型来提供时长监督</strong>。</p>
 
@@ -122,7 +146,7 @@ def length_regulator(hidden_states, duration):
             <strong>蒸馏的哲学：</strong>知识蒸馏在FastSpeech中有一种微妙的"双重作用"。一方面，它让Student模型学到了对齐信息；另一方面，Teacher合成数据的"不完美"反而成了Student的"平缓目标"——因为Teacher的音质有限，Student不需要学习那些过于尖锐的频谱细节，这对非自回归模型的稳定性是有益的。FastSpeech 2放弃蒸馏后，虽然去掉了训练复杂度，但生成的频谱细节确实更难学——这可能是FastSpeech 2使用音高/能量预测器来补偿的原因之一。
         </div>
 
-        <h3>FastSpeech 2：全面升级</h3>
+        <h2>FastSpeech 2：全面升级</h2>
 
         <p>2020年11月，微软团队发表了FastSpeech 2，针对FastSpeech的不足做了三项重要改进：</p>
 
@@ -156,7 +180,7 @@ L_total = L_mel + λ_pitch * L_pitch + λ_energy * L_energy + λ_dur * L_dur</co
             <strong>历史性时刻：</strong>当时有工程师在Twitter上分享了一段视频——在一台2015年的Intel i5处理器上，FastSpeech生成了一段10秒的语音，耗时8秒。CPU上的RTF只有0.8，接近实时。这个Demo引发了大量转发，因为在此之前，TTS的CPU推理一直被当作一个次要问题——"反正我们有GPU"。但现实是，绝大多数线上部署环境没有GPU。FastSpeech让"纯CPU实时TTS"成为可能，这对TTS技术的普及起到了巨大的推动作用。
         </div>
 
-        <h3>270倍加速的工程意义</h3>
+        <h2>270倍加速的工程意义</h2>
 
         <p>FastSpeech的重要程度，怎么强调都不过分。在工程意义上，它把TTS从"实验室技术"变成了"可部署产品"：</p>
 
@@ -227,12 +251,23 @@ L_total = L_mel + λ_pitch * L_pitch + λ_energy * L_energy + λ_dur * L_dur</co
 
         <p>不过，FastSpeech系列的思路是"保持声学模型和声码器分离"——声学模型生成频谱，声码器把频谱变成波形。但总有人在想：既然两者都是深度学习模型，为什么不把它们合并成一个呢？下一章我们讲解的VITS，就是回答这个问题的终极答案。</p>
 
-        <div class="footer-nav">
+        <section aria-labelledby="refs-11">
+            <h2 id="refs-11">参考文献与出处</h2>
+            <ol class="refs">
+                <li>Ren et al. <em>FastSpeech: Fast, Robust and Controllable Text to Speech</em>. arXiv:1905.08459, 2019. <a href="https://arxiv.org/abs/1905.08459">arxiv.org/abs/1905.08459</a></li>
+                <li>Ren et al. <em>FastSpeech 2: Fast and High-Quality End-to-End Text to Speech</em>. arXiv:2006.04558, 2020. <a href="https://arxiv.org/abs/2006.04558">arxiv.org/abs/2006.04558</a></li>
+                <li>Vaswani et al. <em>Attention Is All You Need</em>（作为教师模型的 Transformer TTS 基础）. arXiv:1706.03762, 2017. <a href="https://arxiv.org/abs/1706.03762">arxiv.org/abs/1706.03762</a></li>
+            </ol>
+            <p>FastSpeech 的报告加速倍数取决于对比的基线模型与硬件；章节中的倍数均引自原论文，在不同实现下会不同。</p>
+        </section>
+
+        <nav class="footer-nav" aria-label="章节导航">
             <a href="10.html">← 上一章</a>
             <a href="index.html">📖 返回目录</a>
             <a href="12.html">下一章 →</a>
-        </div>
-    </div>
+        </nav>
+    </article>
+    </main>
 </div>
 </div>
 </body>

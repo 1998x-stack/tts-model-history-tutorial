@@ -7,9 +7,10 @@
     <link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<a class="skip-link" href="#content">跳转至正文</a>
 <div class="double-border">
 <div class="container">
-    <div class="sidebar">
+    <nav class="sidebar" aria-label="课程目录">
         <h3>🤖 课程目录</h3>
         <ul class="chapter-list">
             <li><a href="01.html">第1章 课程导览：从机械到智能</a></li>
@@ -41,9 +42,10 @@
             <li><a href="27.html">第27章 2025-2026最新前沿</a></li>
             <li><a href="28.html">第28章 实战项目：构建个性化语音助手</a></li>
         </ul>
-    </div>
-    <div class="main-content">
-        <h2>第9章 Tacotron系列：端到端声学模型</h2>
+    </nav>
+    <main id="content" class="main-content">
+    <article>
+        <h1>第9章 Tacotron系列：端到端声学模型</h1>
 
         <p>大家好，我是你们的讲师。上一章我们讲了WaveNet，它可以直接生成原始波形，但需要以声学特征作为条件。换句话说，WaveNet自己不会"读文本"——它需要别人先把文本转成声学特征。那谁来干这个活呢？Tacotron系列模型就是答案。</p>
 
@@ -51,7 +53,37 @@
 
         <p>2017年3月，Google发表了Tacotron论文，三个月后的12月又发布了Tacotron 2。这一系列工作不仅在技术上实现了巨大的飞跃，更重要的是，它让TTS第一次"听起来像真人了"。</p>
 
-        <h3>"读出来"：从字符到频谱的端到端学习</h3>
+        <figure>
+            <svg role="img" aria-labelledby="fig-taco-t fig-taco-d" viewBox="0 0 800 270" xmlns="http://www.w3.org/2000/svg">
+                <title id="fig-taco-t">Tacotron 的编码-注意力-解码结构</title>
+                <desc id="fig-taco-d">字符序列经编码器得到隐状态；带位置感知的注意力在解码时对齐到编码器输出，解码器自回归逐帧预测梅尔频谱并输出停止符，再由声码器转成波形。</desc>
+                <rect width="800" height="270" rx="16" fill="#faf8ff" />
+                <g fill="#ede9fe" stroke="#8b5cf6" stroke-width="2">
+                    <rect x="20" y="110" width="120" height="56" rx="12" /><rect x="160" y="98" width="130" height="80" rx="12" />
+                    <rect x="310" y="98" width="190" height="80" rx="12" /><rect x="520" y="110" width="140" height="56" rx="12" /><rect x="680" y="110" width="100" height="56" rx="12" />
+                </g>
+                <g fill="#1e1b4b" font-family="system-ui,'PingFang SC',sans-serif" font-size="13" text-anchor="middle">
+                    <text x="80" y="143">字符序列</text><text x="225" y="142">编码器</text><text x="405" y="135">解码器 + 注意力</text><text x="590" y="143">梅尔频谱</text><text x="730" y="143">波形</text>
+                </g>
+                <g stroke="#7c3aed" stroke-width="2.5" fill="none" marker-end="url(#fig-taco-a)">
+                    <path d="M142 138 H 156" /><path d="M292 138 H 306" /><path d="M502 138 H 516" /><path d="M662 138 H 676" />
+                </g>
+                <g fill="#fef9c3" stroke="#d97706" stroke-width="1.2">
+                    <rect x="330" y="40" width="150" height="44" rx="6" fill="#fffbeb" />
+                </g>
+                <g fill="#d97706">
+                    <rect x="338" y="70" width="12" height="8" /><rect x="356" y="62" width="12" height="16" /><rect x="374" y="54" width="12" height="24" /><rect x="392" y="48" width="12" height="30" />
+                    <rect x="410" y="54" width="12" height="24" /><rect x="428" y="62" width="12" height="16" /><rect x="446" y="70" width="12" height="8" />
+                </g>
+                <text x="405" y="32" text-anchor="middle" font-family="system-ui,'PingFang SC',sans-serif" font-size="12" fill="#92400e">注意力对齐（单调、随解码步前进）</text>
+                <text x="80" y="195" text-anchor="middle" font-family="system-ui,'PingFang SC',sans-serif" font-size="11" fill="#6b7280">输入</text>
+                <text x="405" y="195" text-anchor="middle" font-family="system-ui,'PingFang SC',sans-serif" font-size="11" fill="#6b7280">自回归逐帧预测 + 停止符</text>
+                <defs><marker id="fig-taco-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#7c3aed" /></marker></defs>
+            </svg>
+            <figcaption>Tacotron 把“文本→频谱”做成一个带注意力的序列到序列任务：编码器读入字符，注意力在每个解码步对齐到编码器位置（因此对齐基本单调向前），解码器自回归输出梅尔帧并在句末发出停止符。图中对齐为示意，非实测对齐矩阵。</figcaption>
+        </figure>
+
+        <h2>"读出来"：从字符到频谱的端到端学习</h2>
 
         <p>Tacotron的核心哲学是<strong>端到端</strong>——输入字符（或者音素），直接输出梅尔频谱。不需要人工设计的语言学特征，不需要复杂的对齐规则，一切都在神经网络中自动学习。</p>
 
@@ -78,7 +110,7 @@ mel_spectrogram = postnet(mel_spectrogram) + mel_spectrogram
 # 4. 用 Griffin-Lim 从 Mel 重建波形
 waveform = griffin_lim(mel_spectrogram)</code></pre>
 
-        <h3>Tacotron v1：初露锋芒</h3>
+        <h2>Tacotron v1：初露锋芒</h2>
 
         <p>Tacotron v1（2017年3月）提出了一套优雅的架构：</p>
 
@@ -96,7 +128,7 @@ waveform = griffin_lim(mel_spectrogram)</code></pre>
             <strong>有趣的细节：</strong>Tacotron 采用了 "Reduction Factor"（缩减因子）的设计——解码器每次前向传播生成 r 帧梅尔频谱（而不是1帧）。直觉上这应该会让质量变差（减少了生成的时间分辨率），但实际上它让注意力更容易学习，反而提升了稳定性。这个"看似会降低质量、实则提升质量"的设计，在深度学习研究中经常出现——永远不要凭直觉判断，要动手实验。
         </div>
 
-        <h3>Location-Sensitive Attention</h3>
+        <h2>Location-Sensitive Attention</h2>
 
         <p>Tacotron v1有一个严重问题：注意力会"走神"。具体来说，模型在生成长句时可能跳过某些词（attention没有覆盖到），也可能重复生成某个词（attention在同一位置来回徘徊）。</p>
 
@@ -132,7 +164,7 @@ def location_sensitive_attention(query, keys, prev_attention, cum_attention):
             <strong>Attention机制类比：</strong>可以把注意力想象成一个人在朗读文本时的手指——手指从左向右移动，每读到一处就停留一会。普通注意力相当于"凭记忆看下面该读哪"，有时会退回读过的词或跳行；而位置敏感注意力相当于"手指一直在纸上从左向右移动"，每读完一个词就朝前移一点，很少出错。
         </div>
 
-        <h3>Tacotron 2：全面进化</h3>
+        <h2>Tacotron 2：全面进化</h2>
 
         <p>2017年12月，Google发布了Tacotron 2。它不是一个全新的架构，而是对Tacotron v1的全面优化，加上最重要的改进——<strong>用WaveNet声码器替代Griffin-Lim</strong>。</p>
 
@@ -197,7 +229,7 @@ def location_sensitive_attention(query, keys, prev_attention, cum_attention):
 
         <p>这是质变的关键。Griffin-Lim虽然不需要训练，但重建质量差。WaveNet以Tacotron 2输出的梅尔频谱为条件，生成原始波形。两个各自很强的模型组合在一起，产生了1+1>2的效果。</p>
 
-        <h3>MOS 4.53的震撼</h3>
+        <h2>MOS 4.53的震撼</h2>
 
         <p>Tacotron 2的MOS评分4.53，是人类录音4.58的99%——差距仅0.05分。这是在TTS史上前所未有的里程碑。</p>
 
@@ -207,7 +239,7 @@ def location_sensitive_attention(query, keys, prev_attention, cum_attention):
 
         <p>Tacotron 2还做了消融实验来验证每个模块的贡献。结果很有意思：把WaveNet换成Griffin-Lim，MOS从4.53降到4.08。去掉Location-Sensitive Attention，长句合成出现重复/漏词。去掉PostNet，频谱细节变差。每个组件都有不可替代的作用。</p>
 
-        <h3>Tacotron 2的工程局限</h3>
+        <h2>Tacotron 2的工程局限</h2>
 
         <p>虽然Tacotron 2在听感上接近完美，但它有严重的工程问题：</p>
 
@@ -226,12 +258,23 @@ def location_sensitive_attention(query, keys, prev_attention, cum_attention):
 
         <p>然而，Tacotron 2的"自回归"特性带来的效率问题，很快就催生了一个全新的研究方向——非自回归并行合成。但在那之前，我们先看看声码器领域发生了什么——因为WaveNet虽然效果好，但实在太慢了。下一章，我们会看到一群"追求速度"的研究者是如何把声码器的速度提升了成千上万倍、同时还能保持接近WaveNet的质量。</p>
 
-        <div class="footer-nav">
+        <section aria-labelledby="refs-09">
+            <h2 id="refs-09">参考文献与出处</h2>
+            <ol class="refs">
+                <li>Wang et al. <em>Tacotron: Towards End-to-End Speech Synthesis</em>. arXiv:1703.10135, 2017. <a href="https://arxiv.org/abs/1703.10135">arxiv.org/abs/1703.10135</a></li>
+                <li>Shen et al. <em>Natural TTS Synthesis by Conditioning WaveNet on Mel Spectrogram Predictions</em>（Tacotron 2）. arXiv:1712.05884, 2017. <a href="https://arxiv.org/abs/1712.05884">arxiv.org/abs/1712.05884</a></li>
+                <li>Chorowski et al. <em>Attention-Based Models for Speech Recognition</em>. arXiv:1506.07503, 2015. <a href="https://arxiv.org/abs/1506.07503">arxiv.org/abs/1506.07503</a>（位置感知/单调注意力）</li>
+            </ol>
+            <p>Tacotron 2 的 4.53 MOS 与人类录音 4.58 均取自原文 MOS 评测表，不可与不同听评设置下的系统直接对比。</p>
+        </section>
+
+        <nav class="footer-nav" aria-label="章节导航">
             <a href="08.html">← 上一章</a>
             <a href="index.html">📖 返回目录</a>
             <a href="10.html">下一章 →</a>
-        </div>
-    </div>
+        </nav>
+    </article>
+    </main>
 </div>
 </div>
 </body>
