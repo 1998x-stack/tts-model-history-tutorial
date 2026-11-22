@@ -7,9 +7,10 @@
     <link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<a class="skip-link" href="#content">跳转至正文</a>
 <div class="double-border">
 <div class="container">
-    <div class="sidebar">
+    <nav class="sidebar" aria-label="课程目录">
         <h3>🤖 课程目录</h3>
         <ul class="chapter-list">
             <li><a href="01.html">第1章 课程导览：从机械到智能</a></li>
@@ -41,9 +42,10 @@
             <li><a href="27.html">第27章 2025-2026最新前沿</a></li>
             <li><a href="28.html">第28章 实战项目：构建个性化语音助手</a></li>
         </ul>
-    </div>
-    <div class="main-content">
-        <h2>第8章 WaveNet：深度学习破晓</h2>
+    </nav>
+    <main id="content" class="main-content">
+    <article>
+        <h1>第8章 WaveNet：深度学习破晓</h1>
 
         <p>大家好，我是你们的讲师。今天我们要聊的是一个真正改变了TTS历史走向的模型——WaveNet。</p>
 
@@ -51,7 +53,7 @@
 
         <p>但2016年9月的一切，把这条规则彻底打碎了。</p>
 
-        <h3>2016年9月：那一天改变了TTS</h3>
+        <h2>2016年9月：那一天改变了TTS</h2>
 
         <p>2016年9月，DeepMind在arXiv上发表了论文《WaveNet: A Generative Model for Raw Audio》。我至今记得当时TTS圈子的反应——一片哗然。因为在当时，"用神经网络直接生成原始音频波形"这件事，大多数研究者认为是不可能的。</p>
 
@@ -63,7 +65,7 @@
             <strong>圈内轶事：</strong>WaveNet的demo页面一上线，就在Reddit和Twitter上被疯狂转发。很多人听完demo后第一反应是"这肯定是真人录的，DeepMind在造假"。DeepMind不得不公开了更多的技术细节来证明真实性。这种"被质疑造假"的烦恼，在TTS史上还是头一回——以前大家都是被骂"声音太假"，谁曾想有一天会因为"声音太真"而被质疑。
         </div>
 
-        <h3>DeepMind的野心：为什么要直接生成原始波形？</h3>
+        <h2>DeepMind的野心：为什么要直接生成原始波形？</h2>
 
         <p>要理解WaveNet的革命性，首先得理解它绕过了什么。</p>
 
@@ -83,7 +85,31 @@
 
         <p>你可能注意到了，每个采样点有256种可能的取值（8-bit），而不是原始的65536种（16-bit）。这是通过μ-law companding实现的——一种非线性的量化方法，让小信号保留更多精度，大信号容忍更多误差。人耳对微弱声音更敏感，这种量化方式正好符合听觉特性。</p>
 
-        <h3>扩张因果卷积</h3>
+        <figure>
+            <svg role="img" aria-labelledby="fig-wavenet-t fig-wavenet-d" viewBox="0 0 800 300" xmlns="http://www.w3.org/2000/svg">
+                <title id="fig-wavenet-t">扩张因果卷积的感受野：每层扩大一倍</title>
+                <desc id="fig-wavenet-d">底层是波形样本，每往上一层节点数减半、感受野加倍；顶部单个节点只依赖过去和当前的样本，用于预测下一个采样点。</desc>
+                <rect width="800" height="300" rx="16" fill="#faf8ff" />
+                <path d="M100 244 L135 191 M170 244 L135 191 M240 244 L275 191 M310 244 L275 191 M380 244 L415 191 M450 244 L415 191 M520 244 L555 191 M590 244 L555 191 M135 179 L275 126 M415 179 L275 126 M275 179 L415 126 M555 179 L415 126 M275 114 L345 61 M415 114 L345 61" stroke="#7c3aed" stroke-width="1.8" fill="none" opacity="0.75" />
+                <g fill="#e0f2fe" stroke="#0ea5e9" stroke-width="1.5">
+                    <circle cx="100" cy="250" r="8" /><circle cx="170" cy="250" r="8" /><circle cx="240" cy="250" r="8" /><circle cx="310" cy="250" r="8" />
+                    <circle cx="380" cy="250" r="8" /><circle cx="450" cy="250" r="8" /><circle cx="520" cy="250" r="8" /><circle cx="590" cy="250" r="8" />
+                </g>
+                <g fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.5">
+                    <circle cx="135" cy="185" r="9" /><circle cx="275" cy="185" r="9" /><circle cx="415" cy="185" r="9" /><circle cx="555" cy="185" r="9" />
+                </g>
+                <g fill="#fef9c3" stroke="#facc15" stroke-width="1.5"><circle cx="275" cy="120" r="10" /><circle cx="415" cy="120" r="10" /></g>
+                <circle cx="345" cy="55" r="12" fill="#dcfce7" stroke="#22c55e" stroke-width="1.5" />
+                <g font-family="system-ui,'PingFang SC',sans-serif" fill="#6b7280">
+                    <text x="345" y="24" font-size="13" fill="#166534" text-anchor="middle">输出：下一个样本的概率</text>
+                    <text x="400" y="290" font-size="13" text-anchor="middle">输入：波形样本序列（自回归只允许看过去与当前）</text>
+                    <text x="705" y="190" font-size="12">dilation = 1</text><text x="705" y="125" font-size="12">dilation = 2</text><text x="705" y="60" font-size="12">dilation = 4</text>
+                </g>
+            </svg>
+            <figcaption>扩张因果卷积把“看多远”交给层数而不是参数量：每升一层，单个输出依赖的输入范围翻倍。因此堆叠数十层就能覆盖音素级的长依赖，同时保证因果性（不看到未来的样本）。图中为 3 层的极小示意。</figcaption>
+        </figure>
+
+        <h2>扩张因果卷积</h2>
 
         <p>WaveNet的核心创新，是它处理长序列依赖的方式。</p>
 
@@ -133,7 +159,7 @@ def dilated_causal_conv(x, kernel, dilation):
 
         <p>这个门控结构灵感来自PixelCNN和LSTM——它让网络决定"记住哪些信息，遗忘哪些信息"，比单纯的ReLU或tanh强大得多。</p>
 
-        <h3>自回归采样过程</h3>
+        <h2>自回归采样过程</h2>
 
         <p>WaveNet的训练和推理是两个完全不同的过程。</p>
 
@@ -160,7 +186,7 @@ def dilated_causal_conv(x, kernel, dilation):
 
         <p>在WaveNet的demo中，temperature=0.8左右时效果最好——既保留了自然的韵律变化，又不会产生过多的随机噪音。这个温度调参的技巧后来被广泛用于各类生成模型（包括GPT等语言模型）。</p>
 
-        <h3>WaveNet的多种应用</h3>
+        <h2>WaveNet的多种应用</h2>
 
         <p>虽然我们主要关注TTS，但WaveNet本身是一个通用的原始音频生成模型。DeepMind展示了它在这几个领域的应用：</p>
 
@@ -170,7 +196,7 @@ def dilated_causal_conv(x, kernel, dilation):
             <li><strong>语音增强：</strong>以带噪语音为条件，WaveNet可以学习去噪和去混响。</li>
         </ul>
 
-        <h3>突破性成果：MOS对比</h3>
+        <h2>突破性成果：MOS对比</h2>
 
         <p>WaveNet最令人震撼的，是它的客观评测结果。在英文语音合成上，WaveNet的MOS评分如下：</p>
 
@@ -224,7 +250,7 @@ def dilated_causal_conv(x, kernel, dilation):
             <strong>MOS评分小知识：</strong>MOS 3.5 → 4.0的跨越远比4.0 → 4.5更难。因为在3.5-4.0区间，大部分瑕疵是"明显的机械感"，容易识别也容易改进。而在4.0以上，剩下的都是"人耳能感觉到但说不清是什么"的细微差异——每提升0.1分都需要巨大的技术创新。WaveNet直接从3.8跳到4.2，相当于跨越了别人可能需要好几年的进步幅度。
         </div>
 
-        <h3>致命缺陷：慢到令人崩溃</h3>
+        <h2>致命缺陷：慢到令人崩溃</h2>
 
         <p>然而WaveNet有一个令人绝望的缺陷：<strong>推理速度极慢</strong>。</p>
 
@@ -238,7 +264,7 @@ def dilated_causal_conv(x, kernel, dilation):
 
         <p>WaveNet的慢不仅是一个工程问题，更是一个研究方向上的转折点。它让整个TTS社区认识到：<strong>自回归方法虽然质量好，但推理效率太低，必须寻找新的路径</strong>。这个认识催生了后来两条技术路线：一是快速神经声码器（如Parallel WaveNet、WaveGlow、HiFi-GAN），二是非自回归声学模型（如FastSpeech）。</p>
 
-        <h3>WaveNet的遗产</h3>
+        <h2>WaveNet的遗产</h2>
 
         <p>虽然WaveNet本身作为声码器并未被大规模部署，但它的影响力远远超出了TTS领域：</p>
 
@@ -253,12 +279,23 @@ def dilated_causal_conv(x, kernel, dilation):
 
         <p>好，WaveNet的故事就讲到这里。下一章我们会看到，当WaveNet作为声码器与端到端的Seq2Seq声学模型结合时，会发生什么——Tacotron系列模型将把TTS的质量推向新的高度。</p>
 
-        <div class="footer-nav">
+        <section aria-labelledby="refs-08">
+            <h2 id="refs-08">参考文献与出处</h2>
+            <ol class="refs">
+                <li>van den Oord et al. <em>WaveNet: A Generative Model for Raw Audio</em>. arXiv:1609.03499, 2016. <a href="https://arxiv.org/abs/1609.03499">arxiv.org/abs/1609.03499</a></li>
+                <li>van den Oord et al. <em>Parallel WaveNet: Fast High-Fidelity Speech Synthesis</em>. arXiv:1711.10433, 2017. <a href="https://arxiv.org/abs/1711.10433">arxiv.org/abs/1711.10433</a></li>
+                <li>van den Oord et al. <em>Conditional Image Generation with PixelCNN Decoders</em>. arXiv:1601.06759, 2016. <a href="https://arxiv.org/abs/1601.06759">arxiv.org/abs/1601.06759</a>（门控激活与残差结构来源）</li>
+            </ol>
+            <p>Mu-law 量化、dilation 堆叠与感受野数字均属原论文与实现的既有设定；本章引用的 MOS 对比值取自 WaveNet 原论文的实验章节。</p>
+        </section>
+
+        <nav class="footer-nav" aria-label="章节导航">
             <a href="07.html">← 上一章</a>
             <a href="index.html">📖 返回目录</a>
             <a href="09.html">下一章 →</a>
-        </div>
-    </div>
+        </nav>
+    </article>
+    </main>
 </div>
 </div>
 </body>

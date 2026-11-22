@@ -7,9 +7,10 @@
     <link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<a class="skip-link" href="#content">跳转至正文</a>
 <div class="double-border">
 <div class="container">
-    <div class="sidebar">
+    <nav class="sidebar" aria-label="课程目录">
         <h3>🤖 课程目录</h3>
         <ul class="chapter-list">
             <li><a href="01.html">第1章 课程导览：从机械到智能</a></li>
@@ -41,13 +42,41 @@
             <li><a href="27.html">第27章 2025-2026最新前沿</a></li>
             <li><a href="28.html">第28章 实战项目：构建个性化语音助手</a></li>
         </ul>
-    </div>
-    <div class="main-content">
-        <h2>第7章 前深度学习时代总结</h2>
+    </nav>
+    <main id="content" class="main-content">
+    <article>
+        <h1>第7章 前深度学习时代总结</h1>
 
         <p>大家好，我是你们的讲师。在过去的五章中，我们一起走过了TTS技术从1980年代到2010年代中期的演进之路。我们从语音的数字表示开始，经历了共振峰合成、拼接合成、HMM统计参数合成，最终走到了DNN参数合成。截至2016年，TTS已经发展了近四十年，积累了丰富的技术经验和深刻的教训。</p>
 
         <p>本章是一个承上启下的总结站。我们将系统对比四大技术路线，回顾MOS评测体系的诞生，分析前深度学习时代已经解决和尚未解决的问题，最后眺望即将到来的深度学习革命。如果你对前面各章中的一些具体技术细节还有疑问，不用担心——这一章会从更高的维度帮你把所有线索串起来。</p>
+
+        <figure>
+            <svg role="img" aria-labelledby="fig-era-t fig-era-d" viewBox="0 0 800 250" xmlns="http://www.w3.org/2000/svg">
+                <title id="fig-era-t">四代前深度学习 TTS 的演进与遗留痛点</title>
+                <desc id="fig-era-d">按时间排列共振峰、拼接、HMM、DNN 四代方法，每一代解决了上一代的问题又留下新痛点，听感评分总体单调上升。</desc>
+                <rect width="800" height="250" rx="16" fill="#faf8ff" />
+                <line x1="40" y1="132" x2="770" y2="132" stroke="#c4b5fd" stroke-width="3" marker-end="url(#fig-era-a)" />
+                <g font-family="system-ui,'PingFang SC',sans-serif" text-anchor="middle">
+                    <text x="120" y="42" font-size="13" fill="#6b7280">1980s</text><text x="310" y="42" font-size="13" fill="#6b7280">1990s</text>
+                    <text x="500" y="42" font-size="13" fill="#6b7280">2009–</text><text x="690" y="42" font-size="13" fill="#6b7280">2016 前夕</text>
+                    <text x="400" y="24" font-size="13" fill="#6d28d9">MOS 听感总体单调上升 →</text>
+                </g>
+                <g stroke="#8b5cf6" stroke-width="2">
+                    <rect x="40" y="92" width="160" height="80" rx="12" fill="#ede9fe" /><rect x="230" y="92" width="160" height="80" rx="12" fill="#e0f2fe" />
+                    <rect x="420" y="92" width="160" height="80" rx="12" fill="#fef9c3" /><rect x="610" y="92" width="160" height="80" rx="12" fill="#dcfce7" />
+                </g>
+                <g font-family="system-ui,'PingFang SC',sans-serif" font-size="14" fill="#1e1b4b" text-anchor="middle">
+                    <text x="120" y="122">共振峰合成</text><text x="120" y="146" font-size="11" fill="#6b7280">痛点：电子感强、不自然</text>
+                    <text x="310" y="122">拼接合成</text><text x="310" y="146" font-size="11" fill="#6b7280">痛点：录音库大、不灵活</text>
+                    <text x="500" y="122">HMM 参数合成</text><text x="500" y="146" font-size="11" fill="#6b7280">痛点：沉闷“水声”</text>
+                    <text x="690" y="122">DNN 参数合成</text><text x="690" y="146" font-size="11" fill="#6b7280">痛点：仍依赖声码器</text>
+                </g>
+                <text x="400" y="205" font-family="system-ui,'PingFang SC',sans-serif" font-size="12" fill="#6b7280" text-anchor="middle">每一代：解决上一代的痛点，又引入新的痛点</text>
+                <defs><marker id="fig-era-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#c4b5fd" /></marker></defs>
+            </svg>
+            <figcaption>四代方法不是简单替代而是“解决—遗留”的接力：时间轴向右，听感总体上行，但每一代都把痛点交给了下一代。图中疼痛点为章节归纳的教学概括。</figcaption>
+        </figure>
 
         <h2>回望四十年的积累</h2>
 
@@ -244,12 +273,24 @@
 
         <p>回顾完前深度学习时代的技术积累，我们已经做好了充分的准备来迎接下一场革命。2016年9月，DeepMind发表了WaveNet论文——这篇论文将用前所未有的方式重新定义TTS的可能性。仅仅一年之内，整个领域的研究方向就被彻底改写。准备好了吗？下一章，我们走进WaveNet：深度学习破晓的黎明时分。</p>
 
-        <div class="footer-nav">
+        <section aria-labelledby="refs-07">
+            <h2 id="refs-07">参考文献与出处</h2>
+            <ol class="refs">
+                <li>Klatt, D. H. <em>Software for a cascade/parallel formant synthesizer</em>. JASA, 1980. <a href="https://doi.org/10.1121/1.387320">doi.org/10.1121/1.387320</a></li>
+                <li>Hunt, A. J. &amp; Black, A. W. <em>Unit selection in a concatenative speech synthesis system using a large speech database</em>. ICASSP, 1996. <a href="https://doi.org/10.1109/ICASSP.1996.541110">doi.org/10.1109/ICASSP.1996.541110</a></li>
+                <li>Zen, Tokuda &amp; Black. <em>Statistical parametric speech synthesis</em>. Speech Communication, 2009. <a href="https://doi.org/10.1016/j.specom.2009.04.004">doi.org/10.1016/j.specom.2009.04.004</a></li>
+                <li>ITU-T Recommendation P.800. <em>Methods for subjective determination of transmission quality</em>. <a href="https://www.itu.int/rec/T-REC-P.800">itu.int/rec/T-REC-P.800</a>（MOS 主观评测规范）</li>
+            </ol>
+            <p>本章 MOS 值来自各代代表系统在其原论文中的报告值；跨系统的 MOS 不可直接横向比较（听评人、语料与尺度不同），已作对比示意。</p>
+        </section>
+
+        <nav class="footer-nav" aria-label="章节导航">
             <a href="06.html">← 上一章</a>
             <a href="index.html">📖 返回目录</a>
             <a href="08.html">下一章 →</a>
-        </div>
-    </div>
+        </nav>
+    </article>
+    </main>
 </div>
 </div>
 </body>
