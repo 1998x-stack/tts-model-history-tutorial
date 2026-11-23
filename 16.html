@@ -7,9 +7,10 @@
     <link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<a class="skip-link" href="#content">跳转至正文</a>
 <div class="double-border">
 <div class="container">
-    <div class="sidebar">
+    <nav class="sidebar" aria-label="课程目录">
         <h3>🤖 课程目录</h3>
         <ul class="chapter-list">
             <li><a href="01.html">第1章 课程导览：从机械到智能</a></li>
@@ -41,19 +42,48 @@
             <li><a href="27.html">第27章 2025-2026最新前沿</a></li>
             <li><a href="28.html">第28章 实战项目：构建个性化语音助手</a></li>
         </ul>
-    </div>
-    <div class="main-content">
-        <h2>第16章 模型部署与推理加速</h2>
+    </nav>
+    <main id="content" class="main-content">
+    <article>
+        <h1>第16章 模型部署与推理加速</h1>
 
         <p>大家好，我是你们的讲师。前几章我们聊了各种TTS模型的架构设计——从WaveNet的百万自回归步到VITS的一步生成，从扩散模型的数十步迭代到流匹配的实时合成。但在学术论文里闪闪发光的模型，到了工业界往往面临一个残酷的问题：<strong>它跑得够快吗？</strong></p>
 
         <p>让我给你讲一个真实的故事。2019年，某大厂的TTS团队在论文中发表了一个效果极好的模型，在内部评测中MOS达到了4.4分。但当工程团队试图把它部署到智能音箱上时发现，用一块T4 GPU跑一次推理需要800毫秒，而产品的SLA要求是300毫秒以内。更致命的是，智能音箱用的是ARM架构的嵌入式芯片，根本装不下GPU。最终这个"SOTA模型"只能躺在论文里，产品线上用的还是三年前的旧模型。这就是学术与工业之间那道经典的"部署鸿沟"。</p>
 
-        <h3>模型训好了，然后呢？</h3>
+        <h2>模型训好了，然后呢？</h2>
 
         <p>把TTS模型从训练环境搬到生产环境，通常涉及几个核心诉求：<strong>快</strong>（低延迟）、<strong>小</strong>（低资源占用）、<strong>稳</strong>（长时间运行不出错）。为了实现这些目标，工业界发展出了一整套推理优化技术栈。本章我们就来系统地梳理这些技术。</p>
 
-        <h3>模型导出：ONNX与TorchScript</h3>
+        <figure>
+            <svg role="img" aria-labelledby="fig-deploy-t fig-deploy-d" viewBox="0 0 820 230" xmlns="http://www.w3.org/2000/svg">
+                <title id="fig-deploy-t">TTS 推理优化流水线：从训练模型到流式输出</title>
+                <desc id="fig-deploy-d">训练得到的 FP32 模型依次经过导出中间表示、量化压缩、图优化引擎，最终由支持分块与 KV cache 的流式运行时输出音频；每一级只改变执行方式，不改变模型的计算语义。</desc>
+                <defs><marker id="fig-deploy-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#7c3aed"/></marker></defs>
+                <rect width="820" height="230" rx="16" fill="#faf8ff"/>
+                <g font-family="system-ui,'PingFang SC',sans-serif" text-anchor="middle" fill="#1e1b4b">
+                    <g fill="#ede9fe" stroke="#8b5cf6" stroke-width="2">
+                        <rect x="20" y="72" width="140" height="68" rx="12"/>
+                        <rect x="180" y="72" width="140" height="68" rx="12"/>
+                        <rect x="340" y="72" width="140" height="68" rx="12"/>
+                        <rect x="500" y="72" width="140" height="68" rx="12"/>
+                        <rect x="660" y="72" width="140" height="68" rx="12"/>
+                    </g>
+                    <text x="90" y="98" font-size="13">训练模型</text><text x="90" y="120" font-size="11" fill="#4c1d95">FP32</text>
+                    <text x="250" y="98" font-size="13">导出中间表示</text><text x="250" y="120" font-size="11" fill="#4c1d95">ONNX / TorchScript</text>
+                    <text x="410" y="98" font-size="13">量化压缩</text><text x="410" y="120" font-size="11" fill="#4c1d95">FP16 · INT8 · 蒸馏</text>
+                    <text x="570" y="98" font-size="13">图优化引擎</text><text x="570" y="120" font-size="11" fill="#4c1d95">TensorRT / ONNX RT</text>
+                    <text x="730" y="98" font-size="13">流式推理输出</text><text x="730" y="120" font-size="11" fill="#4c1d95">分块 · KV cache</text>
+                </g>
+                <g stroke="#7c3aed" stroke-width="2.5" fill="none" marker-end="url(#fig-deploy-a)">
+                    <path d="M162 106 H 176"/><path d="M322 106 H 336"/><path d="M482 106 H 496"/><path d="M642 106 H 656"/>
+                </g>
+                <text x="410" y="186" text-anchor="middle" font-family="system-ui,'PingFang SC',sans-serif" font-size="12" fill="#6b7280">叠加顺序建议按质量损失从小到大：FP16 → 图优化 → 蒸馏 → INT8；每加一级都需 A/B 验证</text>
+            </svg>
+            <figcaption>部署优化的本质是“不改计算语义、只改执行方式”：导出让模型跨框架运行，量化降低位宽，图优化减少 kernel 开销，流式运行时把合成与播放重叠。图中未标注具体加速倍数——实际增益随模型、硬件与实现而异。</figcaption>
+        </figure>
+
+        <h2>模型导出：ONNX与TorchScript</h2>
 
         <p>TTS模型通常用PyTorch或TensorFlow训练，但生产环境可能使用完全不同的推理框架。为了让模型能在不同平台上运行，首先需要将其导出为中间表示格式。</p>
 
@@ -112,7 +142,7 @@ result = session.run(
 
         <p>在实际项目中，ONNX的使用更广，因为它不绑定任何框架，可以在ONNX Runtime、TensorRT、甚至浏览器端的ONNX.js上运行。但ONNX的缺点是一些自定义算子可能不支持，需要手动实现或使用自定义算子扩展。</p>
 
-        <h3>量化：FP16与INT8</h3>
+        <h2>量化：FP16与INT8</h2>
 
         <p>量化是减少模型计算量的最直接手段。简单来说，就是把模型的权重和激活值从32位浮点数（FP32）用更少的比特位来表示。</p>
 
@@ -126,7 +156,7 @@ result = session.run(
             <strong>重要提醒：</strong>对于TTS模型，千万不要只看指标来评估量化效果！MCD和MOS都只是全局平均，而人耳对一些局部失真非常敏感。量化后的模型一定要做A/B听感测试，特别是关注高频细节和停顿处的背景噪声。一个好的实践是：量化后先和原始模型做波形差分，检查残差中是否有结构化成分。
         </div>
 
-        <h3>TensorRT与图优化</h3>
+        <h2>TensorRT与图优化</h2>
 
         <p>TensorRT是NVIDIA推出的推理优化引擎。它比ONNX Runtime更进一步，做了三件事来提升速度：<strong>算子融合</strong>（将多个连续的小算子合并成一个CUDA kernel，减少kernel launch开销）、<strong>内存优化</strong>（共享中间结果的显存分配，减少内存带宽压力）、<strong>精度校准</strong>（INT8量化时用校准数据集选择最优的缩放因子）。</p>
 
@@ -134,7 +164,7 @@ result = session.run(
 
         <p>但TensorRT也有其局限性：它只能在NVIDIA GPU上运行，不支持CPU和ARM架构。对于端侧部署，通常需要退回到ONNX Runtime或使用专门的端侧推理引擎（如MNN、TNN、CoreML）。</p>
 
-        <h3>知识蒸馏</h3>
+        <h2>知识蒸馏</h2>
 
         <p>知识蒸馏（Knowledge Distillation）是另一种有效的模型压缩方法。它的核心思想是：训练一个大的"教师模型"来指导一个小的"学生模型"学习。学生模型不仅学习训练数据中的"硬标签"（真实的音频波形），还学习教师模型输出的"软标签"（教师模型对每个时间步的概率分布或特征表示）。</p>
 
@@ -174,7 +204,7 @@ def distillation_loss(student_output, teacher_output, ground_truth, alpha=0.5, T
 
         <p>知识蒸馏的关键技巧在于"软标签"中的温度参数T。温度越高，教师输出的分布越平滑，学生能学到的知识越丰富。但T过高会让分布过于均匀，失去指导作用。实践中T通常在2.0到6.0之间调参。</p>
 
-        <h3>流式推理</h3>
+        <h2>流式推理</h2>
 
         <p>在实时交互场景（如语音助手、电话客服）中，用户期望的是<strong>低首帧延迟（Latency to First Audio）</strong>——用户在说完话后，最好在100-200毫秒内听到第一个声音。传统的"全部合成完再播放"策略在这种情况下就不适用了。</p>
 
@@ -215,7 +245,7 @@ def distillation_loss(student_output, teacher_output, ground_truth, alpha=0.5, T
 
         <p>实现流式推理需要模型架构本身支持增量推理。例如，Tacotron和VITS中的Transformer解码器可以缓存每一层的Key和Value（KV cache），在合成后续块时只需要计算新增部分，大幅节省重复计算。而一些自回归声码器（如WaveNet）虽然理论支持流式推理，但实际实现起来非常复杂，因为每个样本点都依赖于之前数千个样本点。</p>
 
-        <h3>RTF实时率计算与SLA</h3>
+        <h2>RTF实时率计算与SLA</h2>
 
         <p><strong>RTF（Real-Time Factor，实时率）</strong>是衡量TTS推理速度的最核心指标。它的计算公式非常简单：</p>
 
@@ -313,12 +343,25 @@ def measure_rtf(model, text, sample_rate=24000):
 
         <p>从部署和推理加速的角度来看，TTS的工程化已经形成了非常成熟的工具箱。但对于很多开发者来说，另一个问题是：如果我的产品需要支持多种音色（男声、女声、童声、老人声），难道每个音色都要单独训练一个模型吗？这就是我们下一章要讨论的话题——多说话人建模。</p>
 
-        <div class="footer-nav">
+        <section aria-labelledby="refs-16">
+            <h2 id="refs-16">参考文献与出处</h2>
+            <ol class="refs">
+                <li>Hinton et al. <em>Distilling the Knowledge in a Neural Network</em>. arXiv:1503.02531, 2015. <a href="https://arxiv.org/abs/1503.02531">arxiv.org/abs/1503.02531</a></li>
+                <li>Kong et al. <em>HiFi-GAN: Generative Adversarial Networks for Efficient and High Fidelity Speech Synthesis</em>. arXiv:2010.05646, 2020. <a href="https://arxiv.org/abs/2010.05646">arxiv.org/abs/2010.05646</a></li>
+                <li>Kim et al. <em>Conditional Variational Autoencoder with Adversarial Learning for End-to-End Text-to-Speech</em>（VITS）. arXiv:2106.06103, 2021. <a href="https://arxiv.org/abs/2106.06103">arxiv.org/abs/2106.06103</a></li>
+                <li>Ren et al. <em>FastSpeech 2: Fast and High-Quality End-to-End Text to Speech</em>. arXiv:2006.04558, 2020. <a href="https://arxiv.org/abs/2006.04558">arxiv.org/abs/2006.04558</a></li>
+                <li>ONNX 官方项目与规范. <a href="https://onnx.ai/">onnx.ai</a>；NVIDIA TensorRT 文档. <a href="https://developer.nvidia.com/tensorrt">developer.nvidia.com/tensorrt</a>；PyTorch TorchScript 文档. <a href="https://pytorch.org/docs/stable/jit.html">pytorch.org/docs/stable/jit.html</a></li>
+            </ol>
+            <p>表中“加速比”“质量影响”为业界常见区间的定性概括，随模型结构、硬件与 batch 设置变化，不是单一基准的实测数字；知识蒸馏在频谱域常用 L1/L2 而非 KL 散度，与分类任务的经典做法不同。</p>
+        </section>
+
+        <nav class="footer-nav" aria-label="章节导航">
             <a href="15.html">← 上一章</a>
             <a href="index.html">📖 返回目录</a>
             <a href="17.html">下一章 →</a>
-        </div>
-    </div>
+        </nav>
+    </article>
+    </main>
 </div>
 </div>
 </body>

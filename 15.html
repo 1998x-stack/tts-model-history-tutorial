@@ -7,9 +7,10 @@
     <link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<a class="skip-link" href="#content">跳转至正文</a>
 <div class="double-border">
 <div class="container">
-    <div class="sidebar">
+    <nav class="sidebar" aria-label="课程目录">
         <h3>🤖 课程目录</h3>
         <ul class="chapter-list">
             <li><a href="01.html">第1章 课程导览：从机械到智能</a></li>
@@ -41,21 +42,53 @@
             <li><a href="27.html">第27章 2025-2026最新前沿</a></li>
             <li><a href="28.html">第28章 实战项目：构建个性化语音助手</a></li>
         </ul>
-    </div>
-    <div class="main-content">
-        <h2>第15章 TTS评测体系</h2>
+    </nav>
+    <main id="content" class="main-content">
+    <article>
+        <h1>第15章 TTS评测体系</h1>
 
         <p>大家好，我是你们的讲师。想象一下这样一个场景：你花了两周时间训练了一个新的TTS模型，满心期待地打开生成的音频——听起来还不错！但你老板问了一句："比之前的好在哪？好多少？"你一时语塞。你觉得好，可"好"是个主观感受，怎么用量化的方式告诉别人你的模型确实更优秀？</p>
 
         <p>这一章我们来聊聊TTS评测体系。你可能觉得评测是件枯燥的事——搞个表格贴上MOS分数不就完了吗？但事实上，TTS评测的水远比大多数人想象的深。同样的模型，换一批听评者、换一组测试文本、甚至换一个评测环境，MOS分数都能差出0.5分以上。而0.5分在TTS领域，可能就意味着"显著优于人类"和"还不如拼接合成"的差距。</p>
 
-        <h3>怎么判断一个声音"好听"？</h3>
+        <h2>怎么判断一个声音"好听"？</h2>
 
         <p>TTS系统的评测可以分为两大类：<strong>主观评测</strong>和<strong>客观评测</strong>。主观评测让真人来听，凭感觉打分；客观评测用算法计算数值指标。理想情况下两者应该一致，但现实往往比这复杂——有时候客观指标很好的模型，听起来反而有问题，反之亦然。</p>
 
         <p>这就引出了TTS评测的第一条原则：<strong>最终衡量标准永远是人的听感</strong>。客观指标可以作为快速筛选的辅助工具，但要判断一个TTS系统好不好，最终还得让人来听。</p>
 
-        <h3>主观评测：MOS评分</h3>
+        <figure>
+            <svg role="img" aria-labelledby="fig-eval-t fig-eval-d" viewBox="0 0 800 300" xmlns="http://www.w3.org/2000/svg">
+                <title id="fig-eval-t">TTS 评测的两条证据链：主观听评与客观指标</title>
+                <desc id="fig-eval-d">同一批自然与合成语音分别进入主观听评（MOS/CMOS/ABX）和客观指标计算（MCD/F0 RMSE/说话人余弦相似度），两条链的结果都必须经过统计显著性检验，才能得出可比较的结论。</desc>
+                <defs><marker id="fig-eval-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#7c3aed"/></marker></defs>
+                <rect width="800" height="300" rx="16" fill="#faf8ff"/>
+                <g font-family="system-ui,'PingFang SC',sans-serif" text-anchor="middle">
+                    <rect x="20" y="118" width="150" height="64" rx="12" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="2"/>
+                    <text x="95" y="145" font-size="13" fill="#1e1b4b">自然 + 合成</text>
+                    <text x="95" y="165" font-size="13" fill="#1e1b4b">语音样本</text>
+                    <rect x="250" y="30" width="230" height="70" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
+                    <text x="365" y="56" font-size="13" fill="#1e1b4b">主观听评（人）</text>
+                    <text x="365" y="78" font-size="12" fill="#4c1d95">MOS · CMOS · ABX</text>
+                    <rect x="250" y="200" width="230" height="70" rx="12" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+                    <text x="365" y="226" font-size="13" fill="#1e1b4b">客观指标（算法）</text>
+                    <text x="365" y="248" font-size="12" fill="#115e59">MCD · F0 RMSE · SECS</text>
+                    <rect x="545" y="115" width="235" height="70" rx="12" fill="#fef9c3" stroke="#d97706" stroke-width="2"/>
+                    <text x="662" y="141" font-size="13" fill="#1e1b4b">统计显著性检验</text>
+                    <text x="662" y="163" font-size="12" fill="#92400e">置信区间 · p 值</text>
+                </g>
+                <g stroke="#7c3aed" stroke-width="2.5" fill="none" marker-end="url(#fig-eval-a)">
+                    <path d="M172 140 C 210 140 210 66 246 66"/>
+                    <path d="M172 162 C 210 162 210 234 246 234"/>
+                    <path d="M482 66 C 520 66 515 140 541 140"/>
+                    <path d="M482 234 C 520 234 515 162 541 162"/>
+                </g>
+                <text x="400" y="290" text-anchor="middle" font-family="system-ui,'PingFang SC',sans-serif" font-size="12" fill="#6b7280">两条链相关性并不完美：MCD 低不代表停顿自然，MOS 高也可能掩盖局部发音错误</text>
+            </svg>
+            <figcaption>评测的基本结构是“同一批样本、两条独立证据链”：主观听评决定最终好坏，客观指标用于快速筛选；两条路径的结果各自都要经过显著性检验，“A 优于 B”的结论才能成立。</figcaption>
+        </figure>
+
+        <h2>主观评测：MOS评分</h2>
 
         <p>MOS（Mean Opinion Score，平均意见得分）是TTS领域最经典的评测方式。它遵循ITU-T P.800标准，采用5分制：</p>
 
@@ -154,7 +187,7 @@ print(f"95% CI: [{result['ci_95'][0]}, {result['ci_95'][1]}]")
 
         <p>注意到置信区间了吗？即使有30个听评者，95%置信区间也跨度接近0.5分。这意味着如果一个模型得了4.0分、另一个得了4.3分，它们之间可能根本没有统计显著的差异。</p>
 
-        <h3>CMOS与AB测试</h3>
+        <h2>CMOS与AB测试</h2>
 
         <p>MOS虽然经典，但有一个严重的缺陷：不同评测之间的分数不可比。你今天在实验室里测的MOS 4.2，和上周测的MOS 4.0，差的0.2分到底是因为模型变好了、评测人群变了、还是测试文本不同了？你根本说不清楚。</p>
 
@@ -211,7 +244,7 @@ print(f"95% CI: [{result['ci_95'][0]}, {result['ci_95'][1]}]")
 
         <p>不管用哪种方法，<strong>统计显著性检验</strong>都是必不可少的。常用的方法包括配对t检验（用于MOS对比）和Wilcoxon符号秩检验（用于AB偏好测试的非参数检验）。一个简单规则：如果p值大于0.05，就说明两个系统的差异不能被认为是可靠的。</p>
 
-        <h3>客观指标：MCD与频谱距离</h3>
+        <h2>客观指标：MCD与频谱距离</h2>
 
         <p>主观评测虽然准确，但成本高、周期长。在模型开发过程中，研究者频繁地调整参数、修改架构、重新训练，不可能每次改动都找人听一遍。这时候就需要客观指标来做快速评估。</p>
 
@@ -292,7 +325,7 @@ def compute_mcd(mcep_synth, mcep_natural):
 
         <p>需要注意的是，<strong>客观指标和主观听感之间并非完美的线性关系</strong>。有些情况下MCD下降了0.5dB但听感反而变差了，因为MCD只衡量了频谱的全局差异，而人类的听觉系统对一些局部问题（如某个音素的发音错误）特别敏感，这些问题可能在MCD中只贡献了微不足道的数值。</p>
 
-        <h3>说话人相似度</h3>
+        <h2>说话人相似度</h2>
 
         <p>在多说话人TTS和语音克隆场景中，除了语音的自然度，还需要衡量合成语音<strong>听起来像不像目标说话人</strong>。这就引出了说话人相似度（Speaker Similarity）的评测。</p>
 
@@ -333,7 +366,7 @@ def secs(reference_embs, synthetic_embs):
 
         <p>因此，工业界通常采用"自动指标 + 人工ABX测试"的组合策略：先用SECS做快速筛选，筛选出的候选模型再用人工ABX测试（让听评者判断"哪个更像目标说话人"）做最终判定。</p>
 
-        <h3>TTS Arena与排行榜</h3>
+        <h2>TTS Arena与排行榜</h2>
 
         <p>2024年，Hugging Face推出了<strong>TTS Arena</strong>——一个众包评测平台，类似于语音领域的Chatbot Arena。任何人可以上传自己的TTS音频或在线评测已有模型，系统采用Elo评分（和棋类比赛一样的机制）来计算模型排名。</p>
 
@@ -351,7 +384,7 @@ def secs(reference_embs, synthetic_embs):
             <strong>值得关注：</strong>如果你去翻看2024-2025年的TTS Arena排名，会发现一个有趣的现象——客观指标最好的模型（MCD最低、SECS最高）往往不在排行榜前列，而拥有更好韵律控制和情感表达的模型反而更受青睐。这说明TTS评测正在从"音质"的单一维度向"表现力"的多维度方向演进。
         </div>
 
-        <h3>评测的陷阱</h3>
+        <h2>评测的陷阱</h2>
 
         <p>从事TTS评测这么多年，我见过太多因为评测不当而得出误导性结论的案例。这里分享两个最常见的问题：</p>
 
@@ -367,12 +400,25 @@ def secs(reference_embs, synthetic_embs):
 
         <p>接下来，我们将进入一个与评测密切相关的话题：模型训好之后，怎么才能把它部署到实际产品中？推理太慢、模型太大、设备算力有限——这些工程问题往往比模型设计本身更具挑战性。下一章我们聊模型部署与推理加速。</p>
 
-        <div class="footer-nav">
+        <section aria-labelledby="refs-15">
+            <h2 id="refs-15">参考文献与出处</h2>
+            <ol class="refs">
+                <li>ITU-T. <em>Recommendation P.800: Methods for subjective determination of transmission quality</em>, 1996. <a href="https://www.itu.int/rec/T-REC-P.800/en">itu.int/rec/T-REC-P.800</a></li>
+                <li>Shen et al. <em>Natural TTS Synthesis by Conditioning WaveNet on Mel Spectrogram Predictions</em>（Tacotron 2）. arXiv:1712.05884, 2017. <a href="https://arxiv.org/abs/1712.05884">arxiv.org/abs/1712.05884</a></li>
+                <li>Kubichek, R. <em>Mel-cepstral distance measure for objective speech quality assessment</em>. IEEE Pacific Rim Conference, 1993. <a href="https://doi.org/10.1109/PACRIM.1993.407206">doi.org/10.1109/PACRIM.1993.407206</a></li>
+                <li>Desplanques et al. <em>ECAPA-TDNN: Emphasized Channel Attention, Propagation and Aggregation in TDNN Based Speaker Verification</em>. arXiv:2005.07143, 2020. <a href="https://arxiv.org/abs/2005.07143">arxiv.org/abs/2005.07143</a></li>
+                <li>TTS Arena（众包 TTS 排行榜，Elo 评分）. Hugging Face Space. <a href="https://huggingface.co/spaces/TTS-AGI/TTS-Arena">huggingface.co/spaces/TTS-AGI/TTS-Arena</a></li>
+            </ol>
+            <p>MOS/CMOS 分档引自 ITU-T P.800 五分制；MCD、F0 RMSE、SECS 的“典型值范围”为业界经验区间，随数据集与声学前端不同而变化，并非某一论文的实测结果。Tacotron 2 的 4.53 MOS 为其论文报告值；跨论文 MOS 因听评人、文本集与环境不同而不可直接比较。</p>
+        </section>
+
+        <nav class="footer-nav" aria-label="章节导航">
             <a href="14.html">← 上一章</a>
             <a href="index.html">📖 返回目录</a>
             <a href="16.html">下一章 →</a>
-        </div>
-    </div>
+        </nav>
+    </article>
+    </main>
 </div>
 </div>
 </body>
