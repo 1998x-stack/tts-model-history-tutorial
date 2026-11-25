@@ -7,9 +7,10 @@
     <link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<a class="skip-link" href="#content">跳转至正文</a>
 <div class="double-border">
 <div class="container">
-    <div class="sidebar">
+    <nav class="sidebar" aria-label="课程目录">
         <h3>🤖 课程目录</h3>
         <ul class="chapter-list">
             <li><a href="01.html">第1章 课程导览：从机械到智能</a></li>
@@ -41,9 +42,10 @@
             <li><a href="27.html">第27章 2025-2026最新前沿</a></li>
             <li><a href="28.html">第28章 实战项目：构建个性化语音助手</a></li>
         </ul>
-    </div>
-    <div class="main-content">
-        <h2>第25章 评估与A/B测试实践</h2>
+    </nav>
+    <main id="content" class="main-content">
+    <article>
+        <h1>第25章 评估与A/B测试实践</h1>
 
         <p>大家好，我是你们的讲师。上一章我们亲手训练了一个TTS模型——经过几天的等待，checkpoint终于保存下来了。用脚本合成了几条语音，听起来似乎还可以。但问题来了：<strong>"还可以"到底是多好？</strong>比基线模型好吗？比竞品好吗？用户觉得好吗？</p>
 
@@ -51,7 +53,7 @@
 
         <p>这一章，我们来搭建一套完整的TTS评测体系，从主观评测到自动化指标，从说话人相似度到A/B测试——全部都是可以直接拿去用的实战方案。</p>
 
-        <h3>主观评测平台搭建</h3>
+        <h2>主观评测平台搭建</h2>
 
         <p>TTS评测的黄金标准始终是"人听了觉得怎么样"。虽然自动化指标越来越强，但没有任何一个数值能完全替代人耳的主观感受。搭建一个主观评测平台并不需要很复杂——实际上，一个简单的HTML页面就够了。</p>
 
@@ -66,7 +68,7 @@
             <strong>实操建议：</strong>不要自己招募听评者做一次性的MOS评测——这样得到的数据往往不稳定。更好的做法是利用众包平台（如Amazon Mechanical Turk或国内的问卷星）收集至少20名听评者的评分。在使用听评者数据之前，一定要做"筛选测试"：混入几条质量明显很差（比如噪声）的样本，把不认真听的人筛掉。根据经验，大约15-20%的众包听评者数据会被筛掉——这是正常的。
         </div>
 
-        <h3>自动化MOS评估</h3>
+        <h2>自动化MOS评估</h2>
 
         <p>人工评测虽然可靠，但代价高昂——组织一次20人参与的MOS评测，从准备到收集数据往往需要3-5天。在模型迭代频繁的开发阶段，你不可能每次调参都组织一次人工评测。这时，自动化的MOS预测模型就派上了用场。</p>
 
@@ -99,7 +101,7 @@ for wav_path in scores.keys():
 
         <p>所以我的建议是：<strong>自动化MOS用于内部筛选和快速迭代，人工MOS用于最终验收。</strong>两者是互补关系，不是替代关系。</p>
 
-        <h3>说话人相似度脚本实战</h3>
+        <h2>说话人相似度脚本实战</h2>
 
         <p>如果你在做语音克隆或多说话人TTS，除了听感自然度，"音色像不像"是一个核心指标。衡量说话人相似度的标准方案是：提取参考音频和合成音频的说话人嵌入向量（speaker embedding），然后计算它们的余弦相似度。</p>
 
@@ -153,7 +155,7 @@ print(f"说话人相似度: {score:.4f}")
 
         <p>判断相似度分数的经验阈值是：<strong>0.75以上</strong>说明音色一致性可以接受，<strong>0.85以上</strong>说明非常相似。不过需要注意，这个阈值是和模型强相关的——换一个嵌入提取模型，阈值的含义就会不同。建议你用一个"正例集"（同一个人的不同录音）和"负例集"（不同人的录音）先校准一下阈值。</p>
 
-        <h3>A/B测试设计</h3>
+        <h2>A/B测试设计</h2>
 
         <p>单个数值（无论是MOS还是相似度）只能告诉你"模型有多好"，但很多时候你更需要知道的其实是：<strong>模型A比模型B好吗？好多少？</strong>这时就需要A/B测试登场了。</p>
 
@@ -169,7 +171,45 @@ print(f"说话人相似度: {score:.4f}")
             <strong>我的真实经历：</strong>有一次我们团队在对比两个TTS模型时，A模型的MOS比B模型高了0.15分，团队一致决定上线A模型。结果上线后，用户反馈数据却显示B模型的满意度更高。问题出在哪里？我们后来发现，虽然A模型平均分更高，但它偶尔会产生一些"机械感极强的句子"——而这些句子的概率虽然只有5%，却恰好出现在用户最常使用的几个句子上。平均分掩盖了"质量不稳定"这个更致命的问题。从此以后，我们在做TTS评测时不仅看平均值，还必看"最差情况"——最低分、方差、以及异常值的分布。
         </div>
 
-        <h3>结果可视化</h3>
+        <figure>
+            <svg role="img" aria-labelledby="fig-ab-t fig-ab-d" viewBox="0 0 820 290" xmlns="http://www.w3.org/2000/svg">
+                <title id="fig-ab-t">A/B 测试的配对设计流程</title>
+                <desc id="fig-ab-d">同一批文本分别合成模型 A 与 B 的语音，随机化并盲测后收集偏好或评分，用配对检验判断差异是否显著；决策时不仅看均值，还看方差与最差情况。</desc>
+                <defs>
+                    <marker id="fig-ab-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#7c3aed"/></marker>
+                </defs>
+                <rect width="820" height="290" rx="16" fill="#faf8ff"/>
+                <g font-family="system-ui,'PingFang SC',sans-serif" text-anchor="middle">
+                    <g fill="#ede9fe" stroke="#8b5cf6" stroke-width="2">
+                        <rect x="20" y="40" width="140" height="70" rx="12"/>
+                        <rect x="176" y="40" width="140" height="70" rx="12" fill="#e0f2fe" stroke="#0ea5e9"/>
+                        <rect x="332" y="40" width="140" height="70" rx="12"/>
+                        <rect x="488" y="40" width="140" height="70" rx="12"/>
+                        <rect x="644" y="40" width="156" height="70" rx="12" fill="#ccfbf1" stroke="#0d9488"/>
+                    </g>
+                    <g fill="#1e1b4b" font-size="12.5">
+                        <text x="90" y="70">同一批文本</text><text x="90" y="90" font-size="11" fill="#6b7280">20–30 句</text>
+                        <text x="246" y="70">A / B 合成</text><text x="246" y="90" font-size="11" fill="#075985">配对对比</text>
+                        <text x="402" y="70">随机 + 盲测</text><text x="402" y="90" font-size="11" fill="#6b7280">听评者 ≥ 20</text>
+                        <text x="558" y="70">偏好 / 评分</text><text x="558" y="90" font-size="11" fill="#6b7280">收集数据</text>
+                        <text x="722" y="70">配对检验</text><text x="722" y="90" font-size="11" fill="#0f766e">p &lt; 0.05?</text>
+                    </g>
+                    <g stroke="#7c3aed" stroke-width="2.5" fill="none" marker-end="url(#fig-ab-a)">
+                        <path d="M162 75 H 172"/><path d="M318 75 H 328"/><path d="M474 75 H 484"/><path d="M630 75 H 640"/>
+                    </g>
+                    <rect x="20" y="140" width="780" height="120" rx="12" fill="#fff" stroke="#c4b5fd"/>
+                    <g font-size="12.5" fill="#1e293b" text-anchor="start">
+                        <text x="44" y="170">均值差异显著 ≠ 可以上线：还要看分布与最差情况</text>
+                        <text x="44" y="198">· 方差 / 异常值：5% 的“机械感句子”可能落在常用文本上</text>
+                        <text x="44" y="224">· 分文本报告：按文本类型（短句 / 长句 / 数字 / 多音字）分组对比</text>
+                        <text x="44" y="250">· 置信区间：均值差很小但置信区间跨 0 时，不宜下结论</text>
+                    </g>
+                </g>
+            </svg>
+            <figcaption>A/B 测试的关键在“配对”与“盲测”：用同一批文本消除文本方差，用随机化消除顺序效应，再用配对检验判断差异是否显著。但统计显著只是门槛，最终决策还要看评分分布、方差与最差情况。</figcaption>
+        </figure>
+
+        <h2>结果可视化</h2>
 
         <p>分析完数据只是第一步——如果你不能把结果以直观的方式展示给团队成员（或者更重要的——非技术背景的老板），那你的分析就很难转化为决策。这里推荐几种最适合TTS评测结果的可视化方式：</p>
 
@@ -240,12 +280,24 @@ print(f"说话人相似度: {score:.4f}")
 
         <p>到这里，第25章的内容就结束了。我们从主观评测平台搭建聊到了自动化MOS评估，从说话人相似度脚本讲到了A/B测试设计——你已经掌握了一套完整的TTS评测工具箱。至此，第五部分「工程实践」的三章内容全部完成。从下一章开始，我们将进入课程的最后一个部分——第六部分「前沿与项目」，首先看看多模态全双工系统这个激动人心的方向。下一章见！</p>
 
-        <div class="footer-nav">
+        <section aria-labelledby="refs-25">
+            <h2 id="refs-25">参考文献与出处</h2>
+            <ol class="refs">
+                <li>Ribeiro et al. <em>MOSNet: Deep Learning Based Objective Assessment for Voice Conversion</em>. arXiv:1904.08352, 2019. <a href="https://arxiv.org/abs/1904.08352">arxiv.org/abs/1904.08352</a></li>
+                <li>Reddy et al. <em>DNSMOS: A Non-Intrusive Perceptual Objective Speech Quality Metric to Evaluate Noise Suppressors</em>. arXiv:2010.15258, 2020. <a href="https://arxiv.org/abs/2010.15258">arxiv.org/abs/2010.15258</a></li>
+                <li>Desplanques et al. <em>ECAPA-TDNN</em>（说话人相似度骨干）. arXiv:2005.07143, 2020. <a href="https://arxiv.org/abs/2005.07143">arxiv.org/abs/2005.07143</a></li>
+                <li>ITU-T Recommendation P.800（主观听感质量评测方法，MOS 量表出处）. <a href="https://www.itu.int/rec/T-REC-P.800">itu.int/rec/T-REC-P.800</a></li>
+            </ol>
+            <p>文中提到的样本量、听评者筛选比例（15–20%）与 MOS 差值经验值为实际工作中的一般性参考，随任务与听评人群而变化，不构成统计结论；正式评测应预先估算样本量并报告置信区间。</p>
+        </section>
+
+        <nav class="footer-nav" aria-label="章节导航">
             <a href="24.html">← 上一章</a>
             <a href="index.html">📖 返回目录</a>
             <a href="26.html">下一章 →</a>
-        </div>
-    </div>
+        </nav>
+    </article>
+    </main>
 </div>
 </div>
 </body>
