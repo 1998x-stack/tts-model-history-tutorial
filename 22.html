@@ -7,9 +7,10 @@
     <link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<a class="skip-link" href="#content">跳转至正文</a>
 <div class="double-border">
 <div class="container">
-    <div class="sidebar">
+    <nav class="sidebar" aria-label="课程目录">
         <h3>🤖 课程目录</h3>
         <ul class="chapter-list">
             <li><a href="01.html">第1章 课程导览：从机械到智能</a></li>
@@ -41,9 +42,10 @@
             <li><a href="27.html">第27章 2025-2026最新前沿</a></li>
             <li><a href="28.html">第28章 实战项目：构建个性化语音助手</a></li>
         </ul>
-    </div>
-    <div class="main-content">
-        <h2>第22章 多语言与跨语言TTS</h2>
+    </nav>
+    <main id="content" class="main-content">
+    <article>
+        <h1>第22章 多语言与跨语言TTS</h1>
 
         <p>大家好，我是你们的讲师。今天这一章，我们要探讨一个既令人兴奋又充满挑战的话题——<strong>多语言与跨语言TTS</strong>。</p>
 
@@ -55,7 +57,7 @@
             <strong>核心洞察：</strong>多语言TTS带来的不仅是技术挑战，更是一种"巴别塔情结"——人类长期以来希望用技术弥合语言障碍。从拼接合成时代的"每种语言配一个语音包"，到今天的"一个模型说几十种语言且保持音色一致"，进步是巨大的。但真正的"零口音跨语言克隆"，直到2026年Confucius4-TTS的出现才成为现实。
         </div>
 
-        <h3>多语言TTS的挑战</h3>
+        <h2>多语言TTS的挑战</h2>
 
         <p>为什么多语言TTS比单语言TTS难这么多？核心困难来自三个层面：</p>
 
@@ -65,7 +67,52 @@
 
         <p><strong>书写系统多样性：</strong>有些语言使用字母系统（英语、法语），有些使用音节文字（日语假名），有些使用语素文字（中文汉字），还有使用辅音音素文字（阿拉伯语、希伯来语）。将不同的书写系统统一映射到发音表示，本身就是个复杂的NLP问题。</p>
 
-        <h3>IPA统一表示方案</h3>
+        <figure>
+            <svg role="img" aria-labelledby="fig-ml-t fig-ml-d" viewBox="0 0 820 330" xmlns="http://www.w3.org/2000/svg">
+                <title id="fig-ml-t">IPA 统一表示与共享声学模型</title>
+                <desc id="fig-ml-d">不同书写系统的文本先映射到统一的国际音标 IPA 音素序列，再送入共享声学模型；说话人嵌入与语言标识在模型内发生作用，从而用一种声音说多种语言。</desc>
+                <defs>
+                    <marker id="fig-ml-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#7c3aed"/></marker>
+                </defs>
+                <rect width="820" height="330" rx="16" fill="#faf8ff"/>
+                <g font-family="system-ui,'PingFang SC',sans-serif" font-size="12.5">
+                    <g fill="#ede9fe" stroke="#8b5cf6">
+                        <rect x="20" y="40" width="170" height="46" rx="10"/>
+                        <rect x="20" y="100" width="170" height="46" rx="10"/>
+                        <rect x="20" y="160" width="170" height="46" rx="10"/>
+                        <rect x="20" y="220" width="170" height="46" rx="10"/>
+                    </g>
+                    <g fill="#1e293b">
+                        <text x="34" y="68">英语 think / this</text>
+                        <text x="34" y="128">中文 妈 mā / 马 mǎ</text>
+                        <text x="34" y="188">日语 きゃ</text>
+                        <text x="34" y="248">阿拉伯语 كتاب</text>
+                    </g>
+                    <rect x="250" y="40" width="180" height="226" rx="12" fill="#fff" stroke="#0d9488" stroke-width="2"/>
+                    <text x="340" y="66" text-anchor="middle" font-size="13" fill="#0f766e">统一音素集 IPA</text>
+                    <g fill="#115e59" font-size="12" text-anchor="middle">
+                        <text x="340" y="100">θ · ð</text>
+                        <text x="340" y="132">ma˥ / ma˨˩˦（声调）</text>
+                        <text x="340" y="164">kʲa</text>
+                        <text x="340" y="196">k i t aː b</text>
+                    </g>
+                    <text x="340" y="248" text-anchor="middle" font-size="11" fill="#6b7280">不重叠的音素被补齐</text>
+                    <rect x="500" y="80" width="200" height="146" rx="12" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="2"/>
+                    <text x="600" y="116" text-anchor="middle" font-size="13" fill="#0369a1">共享声学 + 声码器</text>
+                    <text x="600" y="146" text-anchor="middle" font-size="12" fill="#075985">条件：说话人嵌入 z_s</text>
+                    <text x="600" y="170" text-anchor="middle" font-size="12" fill="#075985">+ 语言标识 lid</text>
+                    <text x="600" y="200" text-anchor="middle" font-size="12" fill="#075985">→ 多语言语音</text>
+                    <g stroke="#7c3aed" stroke-width="2.5" fill="none" marker-end="url(#fig-ml-a)">
+                        <path d="M192 63 H 246"/><path d="M192 123 H 246"/><path d="M192 183 H 246"/><path d="M192 243 H 246"/>
+                        <path d="M432 153 H 496"/>
+                    </g>
+                    <text x="410" y="312" text-anchor="middle" font-size="12" fill="#6b7280">同一套音素表示让不同语言共享模型参数；音色与语言分开条件化，才能做到“跨语言克隆”</text>
+                </g>
+            </svg>
+            <figcaption>多语言 TTS 的经典思路是把各种书写系统先归一到 IPA 音素序列，再用一个共享的声学模型合成；说话人嵌入决定“谁在说”，语言标识决定“用哪种语言的韵律”，两者分开条件化才能在换语言时保住音色。</figcaption>
+        </figure>
+
+        <h2>IPA统一表示方案</h2>
 
         <p>解决多语言TTS问题的经典方案是使用<strong>国际音标（International Phonetic Alphabet, IPA）</strong>作为中间表示。</p>
 
@@ -127,7 +174,7 @@ def text_to_ipa_sequence(text, language):
             <strong>工程实践：</strong>在工业级多语言TTS系统中，最常用的做法不是纯IPA方案，而是"混合音素集"——把各语言的音素集完全合并，去掉重复项，保留差异项。这样既覆盖了所有语言的发音，又避免了IPA到实际发音之间的偏差。比如，Xiǎo Yí（晓译）等中英混合TTS系统就使用了合并后的中英混合音素集。
         </div>
 
-        <h3>XTTS与YourTTS</h3>
+        <h2>XTTS与YourTTS</h2>
 
         <p><strong>XTTS</strong>（Coqui AI，2023）和<strong>YourTTS</strong>（2022）是跨语言TTS领域的两个里程碑式开源工作。</p>
 
@@ -143,7 +190,7 @@ def text_to_ipa_sequence(text, language):
 
         <p>XTTS和YourTTS代表了两种路线——<strong>微调路线</strong>（基于预训练模型做少量数据微调，实现快速跨语言适配）和<strong>全量训练路线</strong>（从零开始混合多语言数据训练）。在地面实践中，微调路线更适合快速原型验证，全量训练路线效果上限更高但成本也更高。</p>
 
-        <h3>跨语言音色保持</h3>
+        <h2>跨语言音色保持</h2>
 
         <p>跨语言TTS中最微妙的问题是<strong>音色保持与口音迁移之间的平衡</strong>。</p>
 
@@ -160,7 +207,7 @@ def text_to_ipa_sequence(text, language):
 
         <p>另一个思路是<strong>发音自适应</strong>——让用户提供一个额外的"口音参考音频"（比如一个英语母语者读目标文本的录音），模型在保持目标说话人音色的同时，模仿参考音频的发音方式。这相当于实现了"张三的音色 + 美国人的发音"的组合。</p>
 
-        <h3>Confucius4-TTS：14语言零口音克隆</h3>
+        <h2>Confucius4-TTS：14语言零口音克隆</h2>
 
         <p>2026年6月，网易有道发布了<strong>Confucius4-TTS</strong>，这是一个真正的里程碑——不仅是目前最大的开源TTS模型（1.3B参数），而且首次宣称实现了<strong>"3秒参考音频、14种语言、零口音、无需参考文本"</strong>的跨语言零样本克隆。</p>
 
@@ -248,7 +295,7 @@ def text_to_ipa_sequence(text, language):
         </table>
 </div>
 
-        <h3>低资源语言TTS</h3>
+        <h2>低资源语言TTS</h2>
 
         <p>世界上有超过7000种语言，但绝大多数都是<strong>低资源语言</strong>——没有大规模语音数据、没有文本数据、甚至没有标准的正字法（书写系统）。在Confucius4-TTS覆盖14种语言、ElevenLabs覆盖70种语言的同时，如何让TTS惠及更小众的语言社区，是一个重要的技术人道主义议题。</p>
 
@@ -269,12 +316,24 @@ def text_to_ipa_sequence(text, language):
 
         <p>到这里，第四部分"前沿专题"就全部结束了。从第23章开始，我们将进入第五部分"工程实践"——先带大家巡礼开源TTS生态，再手把手带大家训练自己的TTS模型。我们下一章见！</p>
 
-        <div class="footer-nav">
+        <section aria-labelledby="refs-22">
+            <h2 id="refs-22">参考文献与出处</h2>
+            <ol class="refs">
+                <li>Casanova et al. <em>YourTTS: Towards Zero-Shot Multi-Speaker TTS and Zero-Shot Voice Conversion for Everyone</em>. arXiv:2112.02418, 2021. <a href="https://arxiv.org/abs/2112.02418">arxiv.org/abs/2112.02418</a></li>
+                <li>Casanova et al. <em>XTTS: a Massively Multilingual Zero-Shot Text-to-Speech Model</em>. arXiv:2406.04904, 2024. <a href="https://arxiv.org/abs/2406.04904">arxiv.org/abs/2406.04904</a></li>
+                <li>Pratap et al. <em>Scaling Speech Technology to 1,000+ Languages</em>（MMS）. arXiv:2305.13516, 2023. <a href="https://arxiv.org/abs/2305.13516">arxiv.org/abs/2305.13516</a></li>
+                <li>Ardila et al. <em>Common Voice: A Massively-Multilingual Speech Corpus</em>. arXiv:1912.06670, 2019. <a href="https://arxiv.org/abs/1912.06670">arxiv.org/abs/1912.06670</a></li>
+            </ol>
+            <p>Confucius4-TTS 的“14 语言零口音克隆”引述自其项目公开说明（网易有道，2026），具体评测数字以官方发布为准；正文中的音素数（英语≈ 44、日语≈ 20）为语言学通行近似值，不同统计口径会有差异。</p>
+        </section>
+
+        <nav class="footer-nav" aria-label="章节导航">
             <a href="21.html">← 上一章</a>
             <a href="index.html">📖 返回目录</a>
             <a href="23.html">下一章 →</a>
-        </div>
-    </div>
+        </nav>
+    </article>
+    </main>
 </div>
 </div>
 </body>

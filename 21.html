@@ -7,9 +7,10 @@
     <link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<a class="skip-link" href="#content">跳转至正文</a>
 <div class="double-border">
 <div class="container">
-    <div class="sidebar">
+    <nav class="sidebar" aria-label="课程目录">
         <h3>🤖 课程目录</h3>
         <ul class="chapter-list">
             <li><a href="01.html">第1章 课程导览：从机械到智能</a></li>
@@ -41,9 +42,10 @@
             <li><a href="27.html">第27章 2025-2026最新前沿</a></li>
             <li><a href="28.html">第28章 实战项目：构建个性化语音助手</a></li>
         </ul>
-    </div>
-    <div class="main-content">
-        <h2>第21章 情感与韵律控制</h2>
+    </nav>
+    <main id="content" class="main-content">
+    <article>
+        <h1>第21章 情感与韵律控制</h1>
 
         <p>大家好，我是你们的讲师。到目前为止，我们已经学了很多关于TTS"说什么"和"像不像"的技术。但TTS还有一个更高阶的能力维度——<strong>怎么说</strong>。同样一句"你今天真漂亮"，用平淡的语气说出来，和用惊喜的语气说出来，给人的感受天差地别。这就是<strong>情感</strong>和<strong>韵律</strong>的力量。</p>
 
@@ -53,7 +55,7 @@
             <strong>核心洞察：</strong>传统的TTS评测关注"是否清晰自然"，这其实是"信息传递"层面的要求。而情感TTS关注的是"表达是否恰当"——这是"人际沟通"层面的要求。从信息传递到情感表达，TTS正在完成一次质的飞跃。
         </div>
 
-        <h3>情感TTS的分类体系</h3>
+        <h2>情感TTS的分类体系</h2>
 
         <p>要让机器"有感情地说话"，首先需要定义"什么是情感"。心理学和语音学领域提供了两种主要框架：</p>
 
@@ -71,7 +73,40 @@
 
         <p>在实际TTS系统中，两种框架往往结合使用。分类标签提供离散的情感选择（便于用户理解和使用），而维度嵌入提供连续的情感空间（便于模型学习和插值）。</p>
 
-        <h3>显式控制：情感标签与嵌入</h3>
+        <figure>
+            <svg role="img" aria-labelledby="fig-em-t fig-em-d" viewBox="0 0 820 360" xmlns="http://www.w3.org/2000/svg">
+                <title id="fig-em-t">情感的 VAD 空间与四种控制方式</title>
+                <desc id="fig-em-d">左侧为效价-唤醒二维情感平面，标注高兴、平静、悲伤、愤怒等情感的位置；右侧列出四种控制方式：离散标签、情感嵌入、参考音频韵律迁移、自然语言指令。</desc>
+                <rect width="820" height="360" rx="16" fill="#faf8ff"/>
+                <g font-family="system-ui,'PingFang SC',sans-serif">
+                    <line x1="60" y1="180" x2="360" y2="180" stroke="#94a3b8" stroke-width="1.5"/>
+                    <line x1="210" y1="40" x2="210" y2="320" stroke="#94a3b8" stroke-width="1.5"/>
+                    <text x="356" y="200" text-anchor="end" font-size="12" fill="#64748b">效价 Valence +</text>
+                    <text x="64" y="200" font-size="12" fill="#64748b">−</text>
+                    <text x="218" y="50" font-size="12" fill="#64748b">唤醒 Arousal +</text>
+                    <g font-size="12" text-anchor="middle">
+                        <circle cx="322" cy="84" r="7" fill="#f59e0b"/><text x="322" y="68" fill="#b45309">高兴</text>
+                        <circle cx="300" cy="268" r="7" fill="#0ea5e9"/><text x="300" y="290" fill="#0369a1">平静</text>
+                        <circle cx="112" cy="248" r="7" fill="#6366f1"/><text x="112" y="270" fill="#4338ca">悲伤</text>
+                        <circle cx="120" cy="92" r="7" fill="#ef4444"/><text x="120" y="76" fill="#b91c1c">愤怒</text>
+                    </g>
+                    <text x="210" y="344" text-anchor="middle" font-size="11.5" fill="#6b7280">离散标签是空间中的几个点，维度嵌入覆盖整个平面（教学示意）</text>
+                    <g font-size="12.5" fill="#1e293b">
+                        <rect x="430" y="52" width="350" height="52" rx="10" fill="#ede9fe" stroke="#8b5cf6"/>
+                        <text x="450" y="82">① 离散标签 one-hot：高兴 / 愤怒…</text>
+                        <rect x="430" y="120" width="350" height="52" rx="10" fill="#e0f2fe" stroke="#0ea5e9"/>
+                        <text x="450" y="150">② 情感嵌入：连续向量，可插值</text>
+                        <rect x="430" y="188" width="350" height="52" rx="10" fill="#ccfbf1" stroke="#0d9488"/>
+                        <text x="450" y="218">③ 参考音频：韵律 / 风格迁移</text>
+                        <rect x="430" y="256" width="350" height="52" rx="10" fill="#fef9c3" stroke="#d97706"/>
+                        <text x="450" y="286">④ 自然语言指令：“用悲伤的语气说”</text>
+                    </g>
+                </g>
+            </svg>
+            <figcaption>情感控制有两个坐标：左侧的效价-唤醒平面把情感当作连续坐标，右侧四种方式从粗糙到细腻地接入这个空间——离散标签只能表达少数点，情感嵌入可以插值，参考音频迁移韵律，自然语言指令则用文本直接指定风格。</figcaption>
+        </figure>
+
+        <h2>显式控制：情感标签与嵌入</h2>
 
         <p>情感TTS的控制方法经历了三个阶段的演进：</p>
 
@@ -176,7 +211,7 @@ class EmotionalTTS(nn.Module):
         </table>
 </div>
 
-        <h3>韵律迁移</h3>
+        <h2>韵律迁移</h2>
 
         <p>"韵律（Prosody）"是语音表达中比情感更基础、更微妙的一层。它包括三个方面：</p>
 
@@ -190,7 +225,7 @@ class EmotionalTTS(nn.Module):
 
         <p>在VALL-E、CosyVoice这类模型中，韵律迁移在很大程度上是"无意识"完成的——参考音频的Token序列中自然包含了韵律信息，模型在In-Context Learning的过程中自动模仿了这些韵律特征。但要做到"显式的韵律控制"（比如精确控制某个词的重音），目前仍然是一个研究难题。</p>
 
-        <h3>自然语言指令可控</h3>
+        <h2>自然语言指令可控</h2>
 
         <p>2025年3月，OpenAI发布了<strong>GPT-4o-mini-tts</strong>，它引入了一种全新的交互方式——<strong>用自然语言描述来控制语音输出</strong>。</p>
 
@@ -210,7 +245,7 @@ class EmotionalTTS(nn.Module):
             <strong>实用建议：</strong>如果你正在开发面向用户的TTS产品，自然语言指令控制是当前最推荐的人机交互方式。它的学习成本最低（用户不需要学习任何技术概念），表达能力最丰富（用户可以用自己习惯的语言描述情感）。不过在API层面，仍然建议同时保留VN维度参数，供高级用户做精细调节。
         </div>
 
-        <h3>情感TTS的评测难题</h3>
+        <h2>情感TTS的评测难题</h2>
 
         <p>情感TTS的评测，是一个公认的"老大难"问题。</p>
 
@@ -235,12 +270,24 @@ class EmotionalTTS(nn.Module):
 
         <p>下一章，我们将讨论TTS技术的另一个重要维度——<strong>多语言与跨语言TTS</strong>。如何让一个模型学会说几十种语言？如何用一种说话人的声音流畅地说另一种语言？这些问题的答案，将在第22章揭晓。我们下一章见！</p>
 
-        <div class="footer-nav">
+        <section aria-labelledby="refs-21">
+            <h2 id="refs-21">参考文献与出处</h2>
+            <ol class="refs">
+                <li>Ekman, P. &amp; Friesen, W. V. <em>Constants Across Cultures in the Face and Emotion</em>. JPSP, 1971（六种基本情感分类）. <a href="https://doi.org/10.1037/h0030377">doi.org/10.1037/h0030377</a></li>
+                <li>Russell, J. A. <em>A Circumplex Model of Affect</em>. JPSP, 1980（效价-唤醒环状模型）. <a href="https://doi.org/10.1037/h0077714">doi.org/10.1037/h0077714</a></li>
+                <li>Wang et al. <em>Style Tokens: Unsupervised Style Modeling, Control and Transfer in End-to-End Speech Synthesis</em>（GST，韵律/风格迁移）. arXiv:1803.09017, 2018. <a href="https://arxiv.org/abs/1803.09017">arxiv.org/abs/1803.09017</a></li>
+                <li>Zhou et al. <em>Emotion Prompting for Text-to-Speech Synthesis via Natural Language Instructions</em>. arXiv:2306.00807, 2023（自然语言指令可控）. <a href="https://arxiv.org/abs/2306.00807">arxiv.org/abs/2306.00807</a></li>
+            </ol>
+            <p>“情感恐怖谷”与正文中的调试案例为作者叙述的项目经验，未公开可复现；VAD 坐标点的位置为教学示意，用于展示相空间关系，非实验测量值。</p>
+        </section>
+
+        <nav class="footer-nav" aria-label="章节导航">
             <a href="20.html">← 上一章</a>
             <a href="index.html">📖 返回目录</a>
             <a href="22.html">下一章 →</a>
-        </div>
-    </div>
+        </nav>
+    </article>
+    </main>
 </div>
 </div>
 </body>
