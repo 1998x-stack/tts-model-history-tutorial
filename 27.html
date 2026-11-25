@@ -7,9 +7,10 @@
     <link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<a class="skip-link" href="#content">跳转至正文</a>
 <div class="double-border">
 <div class="container">
-    <div class="sidebar">
+    <nav class="sidebar" aria-label="课程目录">
         <h3>🤖 课程目录</h3>
         <ul class="chapter-list">
             <li><a href="01.html">第1章 课程导览：从机械到智能</a></li>
@@ -41,9 +42,10 @@
             <li><a href="27.html" class="active">第27章 2025-2026最新前沿</a></li>
             <li><a href="28.html">第28章 实战项目：构建个性化语音助手</a></li>
         </ul>
-    </div>
-    <div class="main-content">
-        <h2>第27章 2025-2026最新前沿</h2>
+    </nav>
+    <main id="content" class="main-content">
+    <article>
+        <h1>第27章 2025-2026最新前沿</h1>
 
         <p>大家好，我是你们的讲师。当我在2023年开始准备这门课程的大纲时，当时最热门的话题还是CosyVoice的零样本克隆和VoiceCraft的跨语言能力。我曾以为这些技术至少需要两三年才能被超越。然而，站在2026年中回望，变化的速度远远超出了我的预期——过去一年半发布的前沿工作，几乎每一篇都在某个维度上刷新了整个领域的认知。</p>
 
@@ -107,7 +109,7 @@ class LongCatAudioDiT:
             <strong>趋势解读：</strong>LongCat-AudioDiT代表了TTS架构的一个重要转向——从"人为设计的中间表征"回归到"让模型自己学习最优表征"。Mel频谱、线性谱这些手工特征正在被数据驱动的潜空间替代。如果你在研究TTS，现在是一个好时机去关注Audio VAE和波形潜空间建模的相关工作。
         </div>
 
-        <h3>VoxCPM2：200万小时训练的语音基座</h3>
+        <h2>VoxCPM2：200万小时训练的语音基座</h2>
 
         <p>2026年6月，另一个重磅消息来自<strong>VoxCPM2</strong>——一个2B参数的语音基座模型，训练数据量达到了惊人的200万小时。200万小时是什么概念？如果一个人从不间断地说话，需要228年才能说完这么多内容。</p>
 
@@ -121,7 +123,7 @@ class LongCatAudioDiT:
             <strong>规模的力量：</strong>VoxCPM2证明了在TTS领域，"大力出奇迹"的Scaling Law依然成立。200万小时训练数据+2B参数，让模型学到了很多以前需要手工设计的语音知识——包括音系学规则、跨语言发音映射、说话人特征解耦。这再次印证了我们在第8章WaveNet时就提到的规律：数据规模的增长往往带来意料之外的涌现能力。
         </div>
 
-        <h3>X-Voice：30语言0.4B轻量级模型</h3>
+        <h2>X-Voice：30语言0.4B轻量级模型</h2>
 
         <p>大模型固然强大，但不是每个人都有A100集群。2026年5月发布的<strong>X-Voice</strong>提供了一个更轻量的选择：0.4B参数，覆盖30种语言，训练数据42万小时，却在多个评测集上达到了与更大模型相当的水平。</p>
 
@@ -135,7 +137,7 @@ class LongCatAudioDiT:
             <strong>工程启示：</strong>X-Voice的成功提醒我们，模型大小并不代表一切。0.4B参数与2B参数的模型差距，可以通过更聪明的训练策略和数据组织来弥补。对于资源有限的团队来说，"优雅的小模型+聪明的训练策略"比"粗暴的大模型+海量算力"更值得追求。这也是CosyVoice 2等开源项目一直坚持的方向。
         </div>
 
-        <h3>Cartesia Sonic-3：SSM流式合成</h3>
+        <h2>Cartesia Sonic-3：SSM流式合成</h2>
 
         <p>2025年10月，Cartesia公司发布了<strong>Sonic-3</strong>，一个完全基于<strong>状态空间模型（SSM）</strong>的TTS系统。Sonic-3以约90ms的端到端延迟、42种语言覆盖和仅需8GB显存的部署要求，在TTS社区引起了广泛关注。这家公司在获得1亿美元融资后，正在迅速成为语音AI领域的一个重要玩家。</p>
 
@@ -203,7 +205,7 @@ class TransformerAttention(nn.Module):
             <strong>行业观察：</strong>Cartesia Sonic-3的1亿美元融资表明，资本市场对下一代TTS技术非常看好。与传统TTS公司（如科大讯飞、Nuance）做"语音软件"不同，Cartesia做的是"语音基础模型"——它在提供API的同时也开源了模型权重。这种"开源+商业API"的模式正在成为AI领域的主流范式。
         </div>
 
-        <h3>VoiceTTA：测试时自适应</h3>
+        <h2>VoiceTTA：测试时自适应</h2>
 
         <p>2026年6月，一篇名为<strong>VoiceTTA</strong>的论文提出了一个让人眼前一亮的概念：<strong>测试时自适应（Test-Time Adaptation）</strong>。传统TTS系统在训练完成后就固定了，如果要适配新的说话风格（比如说相声、模仿方言），必须重新微调。VoiceTTA用强化学习中的<strong>GRPO（Group Relative Policy Optimization）</strong>算法，在推理时动态优化模型的韵律前缀——相当于让TTS模型在"现场"自我调整。</p>
 
@@ -241,7 +243,34 @@ def voice_tta_inference(model, text, reference_audio):
 
         <p>VoiceTTA的一个实际应用场景是<strong>方言/风格适配</strong>。想象你有一个标准的普通话TTS模型，想让它"说相声"。传统方法需要找大量相声录音、标注文字、微调模型——至少几天的工作量。VoiceTTA只需要一段30秒的相声音频作为参考，在推理时自动调整韵律让它听起来"有内味儿了"。虽然不能做到百分百像，但在实际使用中已经足够让听众发出"诶？这AI还会说相声？"的惊讶。</p>
 
-        <h3>趋势总结：2026年的TTS什么样</h3>
+        <figure>
+            <svg role="img" aria-labelledby="fig-tl-t fig-tl-d" viewBox="0 0 820 280" xmlns="http://www.w3.org/2000/svg">
+                <title id="fig-tl-t">TTS 生成范式的时间线（2022–2026）</title>
+                <desc id="fig-tl-d">时间线从流匹配与整流流的提出开始，依次经过 Voicebox、F5-TTS 与 Moshi、CosyVoice 2 与 Qwen2.5-Omni，至 2026 年的 LongCat-AudioDiT 与 VoxCPM2；下方标注“波形潜空间”与“基座化”两条趋势。</desc>
+                <rect width="820" height="280" rx="16" fill="#faf8ff"/>
+                <g font-family="system-ui,'PingFang SC',sans-serif">
+                    <line x1="40" y1="120" x2="780" y2="120" stroke="#8b5cf6" stroke-width="3"/>
+                    <g text-anchor="middle" font-size="12">
+                        <circle cx="90" cy="120" r="7" fill="#7c3aed"/><text x="90" y="100" fill="#5b21b6" font-weight="600">2022</text><text x="90" y="146" fill="#1e293b">流匹配 / 整流流</text>
+                        <circle cx="255" cy="120" r="7" fill="#7c3aed"/><text x="255" y="100" fill="#5b21b6" font-weight="600">2023</text><text x="255" y="146" fill="#1e293b">Voicebox</text>
+                        <circle cx="420" cy="120" r="7" fill="#0d9488"/><text x="420" y="100" fill="#0f766e" font-weight="600">2024</text><text x="420" y="146" fill="#1e293b">F5-TTS · Moshi</text>
+                        <circle cx="585" cy="120" r="7" fill="#0d9488"/><text x="585" y="100" fill="#0f766e" font-weight="600">2025</text><text x="585" y="146" fill="#1e293b">CosyVoice 2 · Omni</text>
+                        <circle cx="740" cy="120" r="7" fill="#ef4444"/><text x="740" y="100" fill="#b91c1c" font-weight="600">2026</text><text x="740" y="146" fill="#1e293b">LongCat · VoxCPM2</text>
+                    </g>
+                    <g font-size="12.5" fill="#475569">
+                        <rect x="40" y="190" width="360" height="60" rx="10" fill="#fff" stroke="#c4b5fd"/>
+                        <text x="60" y="216" fill="#5b21b6" font-weight="600">趋势一：压缩中间表示</text>
+                        <text x="60" y="238">Mel → 波形潜空间 / 一步生成，减少人为约简</text>
+                        <rect x="420" y="190" width="360" height="60" rx="10" fill="#fff" stroke="#c4b5fd"/>
+                        <text x="440" y="216" fill="#0f766e" font-weight="600">趋势二：基座化与多模态</text>
+                        <text x="440" y="238">大规模预训练 + 流式全双工，参数与语言数同步增长</text>
+                    </g>
+                </g>
+            </svg>
+            <figcaption>近几年的轨迹可以概括为两件事：一是不断压缩人为设计的中间表示（从 Mel 走向波形潜空间、少步采样），二是把 TTS 推向大规模基座并与对话/多模态系统融合。图中年份与代表性模型为教学梳理，具体发布日期以各模型官方为准。</figcaption>
+        </figure>
+
+        <h2>趋势总结：2026年的TTS什么样</h2>
 
         <p>让我们用一个表把这些前沿工作放在一起看：</p>
 
@@ -318,12 +347,25 @@ def voice_tta_inference(model, text, reference_audio):
 
         <p>从第8章WaveNet的破晓，到这一章2026年前沿的回顾，我们走过了TTS从深度学习革命到全面智能化的完整历程。现在，是时候把所有这些知识付诸实践了——在最后一章中，我们将以前26章的知识为基础，动手构建一个真正能跑的个性化语音助手系统。让我们一起完成这最后一步！</p>
 
-        <div class="footer-nav">
+        <section aria-labelledby="refs-27">
+            <h2 id="refs-27">参考文献与出处</h2>
+            <ol class="refs">
+                <li>Lipman et al. <em>Flow Matching for Generative Modeling</em>（流匹配基础）. arXiv:2210.02747, 2022. <a href="https://arxiv.org/abs/2210.02747">arxiv.org/abs/2210.02747</a></li>
+                <li>Peebles &amp; Xie. <em>Scalable Diffusion Models with Transformers</em>（DiT）. arXiv:2212.09748, 2022. <a href="https://arxiv.org/abs/2212.09748">arxiv.org/abs/2212.09748</a></li>
+                <li>Gu &amp; Dao. <em>Mamba: Linear-Time Sequence Modeling with Selective State Spaces</em>（SSM 背景）. arXiv:2312.00752, 2023. <a href="https://arxiv.org/abs/2312.00752">arxiv.org/abs/2312.00752</a></li>
+                <li>VoxCPM（OpenBMB）. GitHub: <a href="https://github.com/OpenBMB/VoxCPM">github.com/OpenBMB/VoxCPM</a></li>
+                <li>Cartesia Sonic（商用产品，非同行评审论文）. <a href="https://cartesia.ai/">cartesia.ai</a></li>
+            </ol>
+            <p><strong>来源说明：</strong>本章涉及的前沿项目（LongCat-AudioDiT、VoxCPM2、X-Voice、Cartesia Sonic-3、VoiceTTA）部分为 2025–2026 年新发布工作，正文中的具体指标（如 SIM 0.818、参数量 3.5B/0.4B、语言数、延迟 90ms）均<strong>引述自各项目的公开发布说明</strong>，本课程未独立复现；时间线与模型归类为教学梳理，请以各项目官方最新数据为准。</p>
+        </section>
+
+        <nav class="footer-nav" aria-label="章节导航">
             <a href="26.html">← 上一章</a>
             <a href="index.html">📖 返回目录</a>
             <a href="28.html">下一章 →</a>
-        </div>
-    </div>
+        </nav>
+    </article>
+    </main>
 </div>
 </div>
 </body>
