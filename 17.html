@@ -7,9 +7,10 @@
     <link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<a class="skip-link" href="#content">跳转至正文</a>
 <div class="double-border">
 <div class="container">
-    <div class="sidebar">
+    <nav class="sidebar" aria-label="课程目录">
         <h3>🤖 课程目录</h3>
         <ul class="chapter-list">
             <li><a href="01.html">第1章 课程导览：从机械到智能</a></li>
@@ -41,21 +42,67 @@
             <li><a href="27.html">第27章 2025-2026最新前沿</a></li>
             <li><a href="28.html">第28章 实战项目：构建个性化语音助手</a></li>
         </ul>
-    </div>
-    <div class="main-content">
-        <h2>第17章 多说话人建模</h2>
+    </nav>
+    <main id="content" class="main-content">
+    <article>
+        <h1>第17章 多说话人建模</h1>
 
         <p>大家好，我是你们的讲师。想象这样一个场景：你开发了一款有声书阅读App。用户希望听到的不只是单一的"机器人声音"，而是希望小说里的每个角色都有不同的声音——英雄是低沉磁性的男声，公主是温柔清脆的女声，旁白是稳重的中年音。如果每个音色都单独训练一个模型，且不说训练成本，光是维护十几个模型就足够让工程团队崩溃了。</p>
 
         <p>这就引出了一个核心问题：<strong>能不能用一个模型合成出成百上千种不同的声音？</strong>答案是肯定的。这就是多说话人建模（Multi-Speaker Modeling）要解决的问题。</p>
 
-        <h3>一个模型，百种声音</h3>
+        <h2>一个模型，百种声音</h2>
 
         <p>多说话人建模的核心思想其实很简单：在TTS模型中加入一个"音色控制器"，在推理时告诉模型"请用张三的声音说这句话"或"请用李四的声音说那句话"。这个"音色控制器"本质上是一个<strong>说话人嵌入向量（Speaker Embedding）</strong>，它是一个固定维度的向量，用来编码某个说话人的音色特征。</p>
 
         <p>多说话人模型的训练数据通常来自几十到几千个不同的说话人。训练过程中，模型不仅学习"把文本变成语音"的映射关系，还学习"不同的说话人嵌入对应不同的音色"的条件关系。这样训练出来的模型，在推理时只要输入一个从未见过的说话人嵌入，理论上就能用这个新声音说话。</p>
 
-        <h3>说话人嵌入：d-vector与x-vector</h3>
+        <figure>
+            <svg role="img" aria-labelledby="fig-ms-t fig-ms-d" viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg">
+                <title id="fig-ms-t">多说话人 TTS 的内容路径与音色路径如何交汇</title>
+                <desc id="fig-ms-d">参考音频经说话人编码器得到说话人嵌入，文本经内容编码器得到说话人无关的内容特征；说话人嵌入在条件注入层对内容特征做仿射变换，再送入声码器。解耦目标是不让内容特征携带音色。</desc>
+                <defs>
+                    <marker id="fig-ms-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#7c3aed"/></marker>
+                    <marker id="fig-ms-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0d9488"/></marker>
+                </defs>
+                <rect width="800" height="320" rx="16" fill="#faf8ff"/>
+                <g font-family="system-ui,'PingFang SC',sans-serif" text-anchor="middle">
+                    <g fill="#ccfbf1" stroke="#0d9488" stroke-width="2">
+                        <rect x="20" y="36" width="150" height="58" rx="12"/>
+                        <rect x="210" y="36" width="190" height="58" rx="12"/>
+                        <rect x="450" y="36" width="170" height="58" rx="12"/>
+                    </g>
+                    <g fill="#1e1b4b">
+                        <text x="95" y="70" font-size="13">参考音频</text>
+                        <text x="305" y="62" font-size="13">说话人编码器</text><text x="305" y="82" font-size="11" fill="#115e59">ECAPA-TDNN</text>
+                        <text x="535" y="62" font-size="13">说话人嵌入</text><text x="535" y="82" font-size="11" fill="#115e59">z_s ∈ R^d</text>
+                    </g>
+                    <g fill="#ede9fe" stroke="#8b5cf6" stroke-width="2">
+                        <rect x="20" y="210" width="150" height="58" rx="12"/>
+                        <rect x="210" y="210" width="190" height="58" rx="12"/>
+                        <rect x="450" y="210" width="170" height="58" rx="12" fill="#fef9c3" stroke="#d97706"/>
+                    </g>
+                    <rect x="660" y="210" width="120" height="58" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
+                    <g fill="#1e1b4b">
+                        <text x="95" y="244" font-size="13">文本</text>
+                        <text x="305" y="236" font-size="13">内容编码器</text><text x="305" y="256" font-size="11" fill="#4c1d95">说话人无关 h</text>
+                        <text x="535" y="236" font-size="13">条件注入</text><text x="535" y="256" font-size="11" fill="#92400e">FiLM · AdaIN · Concat</text>
+                        <text x="720" y="236" font-size="13">声码器</text><text x="720" y="256" font-size="11" fill="#4c1d95">→ 语音</text>
+                    </g>
+                </g>
+                <g stroke="#0d9488" stroke-width="2.5" fill="none" marker-end="url(#fig-ms-b)">
+                    <path d="M172 65 H 206"/><path d="M402 65 H 446"/>
+                </g>
+                <g stroke="#7c3aed" stroke-width="2.5" fill="none" marker-end="url(#fig-ms-a)">
+                    <path d="M172 239 H 206"/><path d="M402 239 H 446"/><path d="M622 239 H 656"/>
+                    <path d="M535 96 V 206"/>
+                </g>
+                <text x="400" y="302" text-anchor="middle" font-family="system-ui,'PingFang SC',sans-serif" font-size="12" fill="#6b7280">解耦目标：音色只由 z_s 携带，内容特征 h 不含说话人信息（否则会出现音色泄露）</text>
+            </svg>
+            <figcaption>多说话人 TTS 有两条路径：青色是音色路径（参考音频→说话人嵌入），紫色是内容路径（文本→说话人无关特征）。条件注入用嵌入对特征做缩放与平移，从而“用同一种内容说不同人的声音”。</figcaption>
+        </figure>
+
+        <h2>说话人嵌入：d-vector与x-vector</h2>
 
         <p>说话人嵌入并不是TTS领域的发明，它最早来自<strong>说话人验证（Speaker Verification）</strong>领域——即判断两段语音是否来自同一个人。TTS研究者借鉴了这一技术，把说话人验证中训练的编码器直接拿来提取嵌入向量。</p>
 
@@ -107,7 +154,7 @@ def cosine_similarity(emb1, emb2):
 # speaker_emb = extract_speaker_embedding("zhang_san_audio.wav", ecapa_model)
 # tts_output = tts_model.synthesize("今天天气真好", speaker_emb=speaker_emb)</code></pre>
 
-        <h3>条件化方式</h3>
+        <h2>条件化方式</h2>
 
         <p>有了说话人嵌入之后，下一个关键问题是：<strong>如何把这个嵌入注入到TTS模型中？</strong>不同的注入方式会显著影响音色控制的效果。下面是几种主流的条件化方法：</p>
 
@@ -168,7 +215,7 @@ def cosine_similarity(emb1, emb2):
             <strong>调参经验：</strong>如果你第一次实现多说话人TTS，建议从"拼接嵌入到编码器输入"开始。如果发现不同说话人之间的音色差异不够明显，再升级到"逐层加法"。如果仍然不够，再考虑FiLM。不要一开始就上最复杂的方法——你很可能在调试训练稳定性上浪费大量时间。
         </div>
 
-        <h3>GST：全局风格标记</h3>
+        <h2>GST：全局风格标记</h2>
 
         <p>说话人嵌入只能控制"音色"这一个维度。但TTS模型生成的语音还有<strong>韵律（Prosody）</strong>这个维度——语速快慢、音调高低、停顿长短。同一个说话人可以用不同的风格说出同一句话（如朗读风格vs. 聊天风格vs. 愤怒风格）。</p>
 
@@ -180,7 +227,7 @@ def cosine_similarity(emb1, emb2):
 
         <p>GST的缺点是参考编码器需要额外的前向推理，增加了计算开销。此外，如果训练数据中的风格分布不够多样（比如所有录音都是同一个语速），GST学到的风格空间就会很有限。</p>
 
-        <h3>少样本自适应</h3>
+        <h2>少样本自适应</h2>
 
         <p>现实项目中，我们经常遇到这样的情况：客户提供了某个特定配音员的三段录音（总共不到5分钟），希望我们能用这个声音做TTS。从头训练一个模型是不可能的（数据太少），多说话人模型虽然支持多种音色，但前提是这个音色已经在训练集中见过。怎么办？</p>
 
@@ -196,7 +243,7 @@ def cosine_similarity(emb1, emb2):
             <strong>实践参考：</strong>2024年我们在一个项目中对比了三种少样本自适应方法对中文TTS的适配效果。使用3分钟训练数据：微调整个模型获得了MOS 4.12，微调嵌入获得了3.85，LoRA获得了4.05。考虑到LoRA的参数量只有全参数微调的0.5%，且不存在灾难性遗忘问题，它在实际工程中是一个非常值得推荐的选择。
         </div>
 
-        <h3>多说话人训练的工程挑战</h3>
+        <h2>多说话人训练的工程挑战</h2>
 
         <p>多说话人模型看起来很美，但在实际训练中会遇到几个非常棘手的工程问题：</p>
 
@@ -212,12 +259,26 @@ def cosine_similarity(emb1, emb2):
 
         <p>多说话人建模是TTS从"单声道"走向"多声道"的必经之路。它让一个模型能够服务数百种不同的声音需求，大大降低了音色定制的成本。但多说话人模型本身还有另一个重要的依赖：它需要一个高质量的前端文本处理系统来保证合成内容的准确性。如果前端处理把"行"读错了，再好的多说话人模型也只是"用正确的声音说了错误的内容"。下一章我们就来深入聊聊TTS的"第一公里"——前端文本处理。</p>
 
-        <div class="footer-nav">
+        <section aria-labelledby="refs-17">
+            <h2 id="refs-17">参考文献与出处</h2>
+            <ol class="refs">
+                <li>Snyder et al. <em>Deep Neural Network Embeddings for Text-Independent Speaker Verification</em>（x-vector）. Interspeech 2017. <a href="https://www.isca-archive.org/interspeech_2017/snyder17_interspeech.html">isca-archive.org/interspeech_2017</a></li>
+                <li>Wan et al. <em>Generalized End-to-End Loss for Speaker Verification</em>（GE2E）. arXiv:1710.10467, 2017. <a href="https://arxiv.org/abs/1710.10467">arxiv.org/abs/1710.10467</a></li>
+                <li>Desplanques et al. <em>ECAPA-TDNN: Emphasized Channel Attention, Propagation and Aggregation in TDNN Based Speaker Verification</em>. arXiv:2005.07143, 2020. <a href="https://arxiv.org/abs/2005.07143">arxiv.org/abs/2005.07143</a></li>
+                <li>Wang et al. <em>Style Tokens: Unsupervised Style Modeling, Control and Transfer in End-to-End Speech Synthesis</em>（GST）. arXiv:1803.09017, 2018. <a href="https://arxiv.org/abs/1803.09017">arxiv.org/abs/1803.09017</a></li>
+                <li>Hu et al. <em>LoRA: Low-Rank Adaptation of Large Language Models</em>. arXiv:2106.09685, 2021. <a href="https://arxiv.org/abs/2106.09685">arxiv.org/abs/2106.09685</a></li>
+                <li>Arik et al. <em>Deep Voice 2: Multi-Speaker Neural Text-to-Speech</em>. arXiv:1705.08947, 2017. <a href="https://arxiv.org/abs/1705.08947">arxiv.org/abs/1705.08947</a></li>
+            </ol>
+            <p>条件化方式表中“代表模型”为范例而非唯一实现；“优点/缺点”为方法层面的定性比较。正文提及的内部项目对比（全参微调 MOS 4.12 / 嵌入 3.85 / LoRA 4.05）为作者项目经验，未公开可复现，不作为基准结论；不同数据与评测条件下数值会显著不同。</p>
+        </section>
+
+        <nav class="footer-nav" aria-label="章节导航">
             <a href="16.html">← 上一章</a>
             <a href="index.html">📖 返回目录</a>
             <a href="18.html">下一章 →</a>
-        </div>
-    </div>
+        </nav>
+    </article>
+    </main>
 </div>
 </div>
 </body>
