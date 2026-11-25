@@ -1,0 +1,118 @@
+[
+  {
+    "file": "ch01-tts-pipeline.svg",
+    "bytes": 8257
+  },
+  {
+    "file": "ch02-waveform-mel.svg",
+    "bytes": 12317
+  },
+  {
+    "file": "ch03-source-filter.svg",
+    "bytes": 9194
+  },
+  {
+    "file": "ch04-unit-selection.svg",
+    "bytes": 12977
+  },
+  {
+    "file": "ch05-hmm-parametric.svg",
+    "bytes": 9733
+  },
+  {
+    "file": "ch06-dnn-parametric.svg",
+    "bytes": 11281
+  },
+  {
+    "file": "ch07-four-generations.svg",
+    "bytes": 10575
+  },
+  {
+    "file": "ch08-dilated-conv.svg",
+    "bytes": 10270
+  },
+  {
+    "file": "ch09-tacotron.svg",
+    "bytes": 12535
+  },
+  {
+    "file": "ch10-vocoder.svg",
+    "bytes": 8802
+  },
+  {
+    "file": "ch11-fastspeech.svg",
+    "bytes": 9473
+  },
+  {
+    "file": "ch12-vits.svg",
+    "bytes": 10810
+  },
+  {
+    "file": "ch13-normalizing-flow.svg",
+    "bytes": 10035
+  },
+  {
+    "file": "ch14-diffusion.svg",
+    "bytes": 10668
+  },
+  {
+    "file": "ch15-evaluation.svg",
+    "bytes": 9870
+  },
+  {
+    "file": "ch16-deployment.svg",
+    "bytes": 10939
+  },
+  {
+    "file": "ch17-multi-speaker.svg",
+    "bytes": 15274
+  },
+  {
+    "file": "ch18-frontend-pipeline.svg",
+    "bytes": 12939
+  },
+  {
+    "file": "ch19-valle.svg",
+    "bytes": 9042
+  },
+  {
+    "file": "ch20-flow-matching.svg",
+    "bytes": 10644
+  },
+  {
+    "file": "ch21-emotion-control.svg",
+    "bytes": 11108
+  },
+  {
+    "file": "ch22-multilingual-ipa.svg",
+    "bytes": 14285
+  },
+  {
+    "file": "ch23-project-landscape.svg",
+    "bytes": 13023
+  },
+  {
+    "file": "ch24-training-pipeline.svg",
+    "bytes": 12996
+  },
+  {
+    "file": "ch25-ab-test.svg",
+    "bytes": 13372
+  },
+  {
+    "file": "ch26-full-duplex.svg",
+    "bytes": 13792
+  },
+  {
+    "file": "ch27-frontier-timeline.svg",
+    "bytes": 10816
+  },
+  {
+    "file": "ch28-assistant-pipeline.svg",
+    "bytes": 17356
+  },
+  {
+    "file": "index-roadmap.svg",
+    "bytes": 13718
+  }
+]
