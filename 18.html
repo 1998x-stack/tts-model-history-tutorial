@@ -7,9 +7,10 @@
     <link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<a class="skip-link" href="#content">跳转至正文</a>
 <div class="double-border">
 <div class="container">
-    <div class="sidebar">
+    <nav class="sidebar" aria-label="课程目录">
         <h3>🤖 课程目录</h3>
         <ul class="chapter-list">
             <li><a href="01.html">第1章 课程导览：从机械到智能</a></li>
@@ -41,9 +42,10 @@
             <li><a href="27.html">第27章 2025-2026最新前沿</a></li>
             <li><a href="28.html">第28章 实战项目：构建个性化语音助手</a></li>
         </ul>
-    </div>
-    <div class="main-content">
-        <h2>第18章 前端文本处理</h2>
+    </nav>
+    <main id="content" class="main-content">
+    <article>
+        <h1>第18章 前端文本处理</h1>
 
         <p>大家好，我是你们的讲师。在TTS系统中，最容易被人忽视但最容易出问题的一个模块就是——<strong>前端文本处理</strong>。你可能会想：不就是把文字转成拼音吗？有什么难的？</p>
 
@@ -51,11 +53,48 @@
 
         <p>这个故事告诉我们：<strong>前端文本处理决定了TTS系统"下限"的高度</strong>——声学模型再好、声码器再先进，如果前端把音读错了，合成出来的就是"用极其自然的声音说了一句极其离谱的话"。</p>
 
-        <h3>TTS的第一步：让机器"读懂"文字</h3>
+        <h2>TTS的第一步：让机器"读懂"文字</h2>
 
         <p>前端文本处理（Text Frontend）的任务，是将原始文本转换为声学模型能够理解的<strong>语言学特征</strong>。整个流程可以分为几个步骤：文本正则化（TN）→ 分词（Tokenization）→ 字音转换（G2P）→ 韵律预测。每一步都有独特的挑战，尤其是对中文来说。</p>
 
-        <h3>文本正则化（TN）</h3>
+        <figure>
+            <svg role="img" aria-labelledby="fig-fe-t fig-fe-d" viewBox="0 0 820 320" xmlns="http://www.w3.org/2000/svg">
+                <title id="fig-fe-t">TTS 前端文本处理流水线</title>
+                <desc id="fig-fe-d">原始文本依次经过文本正则化、分词、字音转换与韵律预测，得到带声调和停顿的音素序列，再交给声学模型；下方以“G25长深高速”为例说明多音字歧义。</desc>
+                <defs>
+                    <marker id="fig-fe-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#7c3aed"/></marker>
+                </defs>
+                <rect width="820" height="320" rx="16" fill="#faf8ff"/>
+                <g font-family="system-ui,'PingFang SC',sans-serif" text-anchor="middle">
+                    <g fill="#ede9fe" stroke="#8b5cf6" stroke-width="2">
+                        <rect x="20" y="34" width="175" height="62" rx="12"/>
+                        <rect x="225" y="34" width="175" height="62" rx="12"/>
+                        <rect x="430" y="34" width="175" height="62" rx="12"/>
+                        <rect x="635" y="34" width="165" height="62" rx="12" fill="#ccfbf1" stroke="#0d9488"/>
+                    </g>
+                    <g fill="#1e1b4b" font-size="13">
+                        <text x="107" y="60">文本正则化</text><text x="107" y="80" font-size="11" fill="#5b21b6">TN</text>
+                        <text x="312" y="60">分词</text><text x="312" y="80" font-size="11" fill="#5b21b6">Segmentation</text>
+                        <text x="517" y="60">字音转换</text><text x="517" y="80" font-size="11" fill="#5b21b6">G2P</text>
+                        <text x="717" y="60">韵律预测</text><text x="717" y="80" font-size="11" fill="#0f766e">Prosody</text>
+                    </g>
+                    <g stroke="#7c3aed" stroke-width="2.5" fill="none" marker-end="url(#fig-fe-a)">
+                        <path d="M197 65 H 221"/><path d="M402 65 H 426"/><path d="M607 65 H 631"/>
+                    </g>
+                    <rect x="20" y="140" width="780" height="150" rx="14" fill="#fff" stroke="#c4b5fd"/>
+                    <g font-size="13" fill="#1e293b" text-anchor="start">
+                        <text x="44" y="172">输入　 “行驶至 G25长深高速 南京入口”</text>
+                        <text x="44" y="204">TN　　 “行驶至 G二十五 长深高速 南京入口”</text>
+                        <text x="44" y="236">G2P　　行 xíng · 驶 shǐ · 长 <tspan fill="#be123c">cháng</tspan>/<tspan fill="#1d4ed8">zhǎng</tspan> · 深 shēn</text>
+                        <text x="44" y="268">韵律　 行/驶至# G二十五=长深高速# 南京入口##</text>
+                    </g>
+                </g>
+                <text x="410" y="309" text-anchor="middle" font-family="system-ui,'PingFang SC',sans-serif" font-size="12" fill="#6b7280">多音字“长”需靠上下文与词典/分类器消歧，规则与模型缺一不可</text>
+            </svg>
+            <figcaption>前端处理是一条“文本→语言学特征”的流水线：TN 处理数字与符号，分词切出词边界，G2P 产出带声调的音素，韵律预测标注停顿（#）与重音（=）。同一段文本里，“长”读 cháng 还是 zhǎng 取决于上下文，这正是多音字消歧要解决的问题。</figcaption>
+        </figure>
+
+        <h2>文本正则化（TN）</h2>
 
         <p>文本正则化（Text Normalization）的目标是将输入文本中的非标准格式转换为标准口语形式。考虑以下几个例子：</p>
 
@@ -73,7 +112,7 @@
 
         <p>近年来，基于<strong>Transformer的序列到序列模型</strong>被用于TN任务。Google在2018年提出的<strong>RNN-TN</strong>系统直接将原始文本映射到规范化后的文本，用一个模型替代了上千条手工规则。但这种方法的缺点是偶尔会"创造性发挥"——把不该规范的文本也改了。因此工业界通常采用"规则为主、模型兜底"的混合策略。</p>
 
-        <h3>分词与G2P</h3>
+        <h2>分词与G2P</h2>
 
         <p>对于中文来说，分词（Word Segmentation）是字音转换的前提。因为中文不像英文有天然的空格分隔，同一个词在不同的上下文中可能有完全不同的读法。</p>
 
@@ -91,7 +130,7 @@
             <strong>中文G2P的特殊性：</strong>中文的"轻声"和"儿化音"是G2P中的难点。比如"妈妈"的第二个"妈"要读轻声（mā ma，不是mā mā），而"这儿"要读儿化音（zhèr）。这些现象在英文中不存在，但对于中文TTS的自然度至关重要。
         </div>
 
-        <h3>多音字消歧：TTS的噩梦</h3>
+        <h2>多音字消歧：TTS的噩梦</h2>
 
         <p>多音字是中文TTS前端处理的最大挑战。同一个汉字在不同上下文中可能有完全不同的发音和含义。下面是中文TTS中最令人头疼的几组多音字：</p>
 
@@ -243,7 +282,7 @@ print(disambiguator.predict("这种行为不可取"))
 
         <p>基于BERT的方法在多音字消歧上可以达到98%以上的准确率。但剩下的2%就是"噩梦"所在——比如"我在人行道上走着"中的"行"（人行道，应读xíng，但容易被误判为人"行"）。这些边界情况往往需要额外的领域知识和规则来弥补。</p>
 
-        <h3>韵律结构预测</h3>
+        <h2>韵律结构预测</h2>
 
         <p>有了正确的拼音之后，还需要让机器知道在哪里停顿、哪里重读。这是决定TTS输出是否"自然"的关键环节。</p>
 
@@ -289,7 +328,7 @@ def predict_prosody(tokens, model):
 # M 边界（短语边界）: ~85%
 # E 边界（句子边界）: ~98%</code></pre>
 
-        <h3>中英文前端差异</h3>
+        <h2>中英文前端差异</h2>
 
         <p>在结束本章之前，来对比一下中文和英文TTS前端处理的差异，这能帮助你理解为什么中文TTS的前端实现比英文复杂得多：</p>
 
@@ -347,12 +386,24 @@ def predict_prosody(tokens, model):
 
         <p>前端处理的输出——音素和韵律标注——是后端声学模型的"输入原料"。前端的质量直接决定了后端能发挥的上限。从下一章开始，我们将进入TTS最激动人心的前沿话题：零样本语音克隆。仅需几秒钟的音频就能模仿任何人的声音——这一技术正在彻底改变我们对TTS能力的认知。</p>
 
-        <div class="footer-nav">
+        <section aria-labelledby="refs-18">
+            <h2 id="refs-18">参考文献与出处</h2>
+            <ol class="refs">
+                <li>Taylor, P. <em>Text-to-Speech Synthesis</em>. Cambridge University Press, 2009（前端处理与韵律建模的教科书式总览）. <a href="https://doi.org/10.1017/CBO9780511816338">doi.org/10.1017/CBO9780511816338</a></li>
+                <li>Zhang et al. <em>Neural Networks for Text Normalization</em>. arXiv:1904.09416, 2019. <a href="https://arxiv.org/abs/1904.09416">arxiv.org/abs/1904.09416</a></li>
+                <li>Park &amp; Kim. <em>g2pE: A Simple Python Module for English Grapheme To Phoneme Conversion</em>. Interspeech 2019（开源 G2P 实现）. <a href="https://arxiv.org/abs/1904.05810">arxiv.org/abs/1904.05810</a></li>
+                <li>Devlin et al. <em>BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding</em>. arXiv:1810.04805, 2018（多音字消歧分类器的骨干）. <a href="https://arxiv.org/abs/1810.04805">arxiv.org/abs/1810.04805</a></li>
+            </ol>
+            <p>“长深高速”误读事件为行业公开讨论的典型案例，具体公司/时间未在原始报道中统一核实，此处仅作教学引用；文中多音字准确率“98% 以上”为方法层面的定性描述，取决于词典、语料与分类器实现，非单一论文基准值。</p>
+        </section>
+
+        <nav class="footer-nav" aria-label="章节导航">
             <a href="17.html">← 上一章</a>
             <a href="index.html">📖 返回目录</a>
             <a href="19.html">下一章 →</a>
-        </div>
-    </div>
+        </nav>
+    </article>
+    </main>
 </div>
 </div>
 </body>
