@@ -7,9 +7,10 @@
     <link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<a class="skip-link" href="#content">跳转至正文</a>
 <div class="double-border">
 <div class="container">
-    <div class="sidebar">
+    <nav class="sidebar" aria-label="课程目录">
         <h3>🤖 课程目录</h3>
         <ul class="chapter-list">
             <li><a href="01.html">第1章 课程导览：从机械到智能</a></li>
@@ -41,9 +42,10 @@
             <li><a href="27.html">第27章 2025-2026最新前沿</a></li>
             <li><a href="28.html" class="active">第28章 实战项目：构建个性化语音助手</a></li>
         </ul>
-    </div>
-    <div class="main-content">
-        <h2>第28章 实战项目：构建个性化语音助手</h2>
+    </nav>
+    <main id="content" class="main-content">
+    <article>
+        <h1>第28章 实战项目：构建个性化语音助手</h1>
 
         <p>大家好，我是你们的讲师。欢迎来到这门课程的最后一章！在过去的27章中，我们从DECtalk的嘟哝声走到了LongCat-AudioDiT的波形潜空间扩散，从拼接合成的磁带到全双工对话系统的实时对话。28章，涵盖46年的TTS技术演进——这本身就是一段令人感慨的旅程。</p>
 
@@ -113,7 +115,7 @@
             <strong>实战经验：</strong>与业务方对齐SLA是项目中最容易被忽视但最重要的一步。很多TTS项目"出问题"不是因为模型效果不好，而是因为SLA定义不清晰——比如"快"到底是多少毫秒？"好"到底是MOS 3.5还是4.0？先在SLA上达成共识，再开始技术选型，能避免大量返工。
         </div>
 
-        <h3>技术选型决策</h3>
+        <h2>技术选型决策</h2>
 
         <p>基于我们课程第2-22章的模型知识和第23章的开源生态巡礼，下面是完整的技术栈选择：</p>
 
@@ -184,7 +186,7 @@
             <strong>选型原则：</strong>以上选型遵循一个核心原则——"能不自己训练的模型就别自己训练"。CosyVoice 2已经提供了足够好的预训练模型，我们只需要围绕它搭建工程系统。只有在预训练模型无法满足需求时（比如需要某种特殊方言或声线），才考虑在第24章学到的微调方法。
         </div>
 
-        <h3>系统架构设计</h3>
+        <h2>系统架构设计</h2>
 
         <p>系统的完整流水线可以分解为以下步骤：</p>
 
@@ -273,7 +275,57 @@ class PersonalizedTTSPipeline:
             <li><strong>GET /health</strong> — 健康检查接口</li>
         </ul>
 
-        <h3>部署与优化</h3>
+        <figure>
+            <svg role="img" aria-labelledby="fig-asst-t fig-asst-d" viewBox="0 0 820 330" xmlns="http://www.w3.org/2000/svg">
+                <title id="fig-asst-t">个性化语音助手的推理流水线</title>
+                <desc id="fig-asst-d">文本经前端处理后送入流匹配声学模型，再经声码器输出流式音频；参考音频经说话人编码器得到音色嵌入并注入声学模型；服务层提供 API、SSE 流式输出与缓存。</desc>
+                <defs>
+                    <marker id="fig-asst-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#7c3aed"/></marker>
+                    <marker id="fig-asst-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0d9488"/></marker>
+                </defs>
+                <rect width="820" height="330" rx="16" fill="#faf8ff"/>
+                <g font-family="system-ui,'PingFang SC',sans-serif" text-anchor="middle">
+                    <g fill="#ede9fe" stroke="#8b5cf6" stroke-width="2">
+                        <rect x="20" y="36" width="120" height="56" rx="10"/>
+                        <rect x="168" y="36" width="140" height="56" rx="10"/>
+                        <rect x="336" y="36" width="160" height="56" rx="10" fill="#fef9c3" stroke="#d97706"/>
+                        <rect x="524" y="36" width="130" height="56" rx="10"/>
+                        <rect x="682" y="36" width="118" height="56" rx="10"/>
+                    </g>
+                    <g fill="#1e1b4b" font-size="12.5">
+                        <text x="80" y="62">文本</text><text x="80" y="80" font-size="11" fill="#6b7280">text</text>
+                        <text x="238" y="62">前端</text><text x="238" y="80" font-size="11" fill="#6b7280">TN · G2P</text>
+                        <text x="416" y="62">声学模型</text><text x="416" y="80" font-size="11" fill="#92400e">流匹配</text>
+                        <text x="589" y="62">声码器</text><text x="589" y="80" font-size="11" fill="#6b7280">HiFi-GAN</text>
+                        <text x="741" y="62">流式音频</text><text x="741" y="80" font-size="11" fill="#6b7280">SSE</text>
+                    </g>
+                    <g stroke="#7c3aed" stroke-width="2.5" fill="none" marker-end="url(#fig-asst-a)">
+                        <path d="M142 64 H 164"/><path d="M310 64 H 332"/><path d="M498 64 H 520"/><path d="M656 64 H 678"/>
+                    </g>
+                    <g fill="#ccfbf1" stroke="#0d9488" stroke-width="2">
+                        <rect x="168" y="150" width="140" height="50" rx="10"/>
+                        <rect x="336" y="150" width="160" height="50" rx="10"/>
+                    </g>
+                    <g fill="#115e59" font-size="12.5">
+                        <text x="238" y="180">说话人编码器</text>
+                        <text x="416" y="180">音色嵌入 z_s</text>
+                    </g>
+                    <g stroke="#0d9488" stroke-width="2.5" fill="none" marker-end="url(#fig-asst-b)">
+                        <path d="M310 175 H 332"/><path d="M416 148 V 96"/>
+                    </g>
+                    <text x="238" y="140" font-size="11.5" fill="#6b7280">参考音频（可选）</text>
+                    <rect x="20" y="230" width="780" height="80" rx="12" fill="#fff" stroke="#c4b5fd"/>
+                    <g font-size="12" fill="#1e293b" text-anchor="start">
+                        <text x="44" y="256">服务层：POST /v1/tts · /v1/tts/stream（SSE）· /v1/clone · /v1/voices · /health</text>
+                        <text x="44" y="280">优化点：模型常驻内存 · 音频分块流式输出降首包 · 常用句子缓存 embedding</text>
+                        <text x="44" y="302">监控点：首包延迟 · 端到端延迟 · 采样成功率 · 主客观质量回归</text>
+                    </g>
+                </g>
+            </svg>
+            <figcaption>个性化语音助手把前面学过的模块串成一条工程流水线：前端把文本变成音素，声学模型在音色嵌入条件下生成声学特征，声码器输出可流式传输的音频。音色走独立的克隆分支，服务层负责 API、流式与缓存，也决定了实际体验中的首包延迟。</figcaption>
+        </figure>
+
+        <h2>部署与优化</h2>
 
         <p>将系统部署到生产环境涉及以下几个关键环节：</p>
 
@@ -334,7 +386,7 @@ class PersonalizedTTSPipeline:
             <strong>踩坑实录：</strong>我第一次部署TTS系统时犯了一个经典错误——没有在容器启动后做模型预热。结果第一个生产请求触发了PyTorch的JIT编译，整个推理耗时从预期的300ms飙升到了12秒。用户反馈说"点完朗读键可以去冲杯咖啡再回来看结果"，尴尬至极。从此以后，"不要相信第一次推理的速度"就成了我的部署信条。
         </div>
 
-        <h3>效果评估与迭代</h3>
+        <h2>效果评估与迭代</h2>
 
         <p>系统上线后，评估不是一次性的，而是持续的过程。我们把第15章学到的评测体系应用到实际中：</p>
 
@@ -348,7 +400,7 @@ class PersonalizedTTSPipeline:
             <strong>迭代节奏：</strong>我们的经验是，TTS模型每1-2个月做一次小版本升级（优化韵律、修复特定场景发音问题），每4-6个月做一次大版本升级（更换模型架构、增加新语言支持）。不要为了"追新"而频繁更换模型——模型升级对用户体验的冲击往往比想象中大，用户可能已经习惯了旧声音的"缺陷"。
         </div>
 
-        <h3>从项目到产品</h3>
+        <h2>从项目到产品</h2>
 
         <p>当你的语音助手在一个场景中跑通后，把它产品化还需要考虑以下方面：</p>
 
@@ -427,12 +479,24 @@ class PersonalizedTTSPipeline:
 
         <p>我是你们的讲师，感谢你陪我走完这28章的旅程。山高水长，江湖再见！</p>
 
-        <div class="footer-nav">
+        <section aria-labelledby="refs-28">
+            <h2 id="refs-28">参考文献与出处</h2>
+            <ol class="refs">
+                <li>Du et al. <em>CosyVoice 2: Scalable Streaming Speech Synthesis with Large Language Models</em>. arXiv:2412.10117, 2024. <a href="https://arxiv.org/abs/2412.10117">arxiv.org/abs/2412.10117</a></li>
+                <li>Kong et al. <em>HiFi-GAN: Generative Adversarial Networks for Efficient and High Fidelity Speech Synthesis</em>. arXiv:2010.05646, 2020. <a href="https://arxiv.org/abs/2010.05646">arxiv.org/abs/2010.05646</a></li>
+                <li>Desplanques et al. <em>ECAPA-TDNN</em>（说话人嵌入）. arXiv:2005.07143, 2020. <a href="https://arxiv.org/abs/2005.07143">arxiv.org/abs/2005.07143</a></li>
+                <li>ITU-T P.800 与 P.808（主观与众包听感评测方法）. <a href="https://www.itu.int/rec/T-REC-P.800">itu.int/rec/T-REC-P.800</a></li>
+            </ol>
+            <p>本章为综合性实战章节，代码与接口为教学示例，未在真实生产环境完整验证；部署硬件、延迟与并发数值随模型版本与基础设施而变，需以实际基准测试为准。</p>
+        </section>
+
+        <nav class="footer-nav" aria-label="章节导航">
             <a href="27.html">← 上一章</a>
             <a href="index.html">📖 返回目录</a>
-            <a href="javascript:void(0)">下一章 →</a>
-        </div>
-    </div>
+            <span aria-label="课程结束">🎉 课程结束</span>
+        </nav>
+    </article>
+    </main>
 </div>
 </div>
 </body>
