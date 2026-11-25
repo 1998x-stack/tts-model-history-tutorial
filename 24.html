@@ -7,9 +7,10 @@
     <link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<a class="skip-link" href="#content">跳转至正文</a>
 <div class="double-border">
 <div class="container">
-    <div class="sidebar">
+    <nav class="sidebar" aria-label="课程目录">
         <h3>🤖 课程目录</h3>
         <ul class="chapter-list">
             <li><a href="01.html">第1章 课程导览：从机械到智能</a></li>
@@ -41,15 +42,16 @@
             <li><a href="27.html">第27章 2025-2026最新前沿</a></li>
             <li><a href="28.html">第28章 实战项目：构建个性化语音助手</a></li>
         </ul>
-    </div>
-    <div class="main-content">
-        <h2>第24章 训练自己的TTS模型</h2>
+    </nav>
+    <main id="content" class="main-content">
+    <article>
+        <h1>第24章 训练自己的TTS模型</h1>
 
         <p>大家好，我是你们的讲师。上一章我们聊了开源TTS生态的全景——项目那么多，工具那么全，但说到底，只有真正动手训练过自己的模型，才算是真正入了TTS的门。纸上得来终觉浅，绝知此事要躬行，这一章我们就来走一遍完整的TTS训练流程。</p>
 
         <p>我会以VITS模型在LJSpeech数据集上的训练为例，按"数据准备 → 配置解析 → 训练监控 → 踩坑诊断 → 推理导出"的顺序，手把手带你走完整个流程。这个流程不限于某一个框架——无论你用的是Coqui TTS还是ESPnet-TTS，核心思路都是通用的。</p>
 
-        <h3>数据准备 — 从原始录音到可训练的格式</h3>
+        <h2>数据准备 — 从原始录音到可训练的格式</h2>
 
         <p>TTS训练的第一步，永远不是写模型，而是整理数据。一个高质量的TTS数据集是成功训练的基石，它的重要性甚至超过模型架构的选择。让我们以最经典的单说话人英文数据集LJSpeech为例来说明：</p>
 
@@ -65,7 +67,44 @@
             <strong>实用工具：</strong>SoX（Sound eXchange）是处理音频文件的瑞士军刀。一句 <code>sox input.wav -r 16000 -b 16 -c 1 output.wav</code> 就能完成重采样、位深转换和声道合并。建议在数据预处理管道中统一使用SoX，避免不同库之间的音频编解码差异。
         </div>
 
-        <h3>配置文件解析 — 读懂VITS的config.json</h3>
+        <figure>
+            <svg role="img" aria-labelledby="fig-train-t fig-train-d" viewBox="0 0 820 250" xmlns="http://www.w3.org/2000/svg">
+                <title id="fig-train-t">从原始录音到可推理模型的训练管道</title>
+                <desc id="fig-train-d">原始录音依次经过清洗与重采样、切分与标注、配置文件设定、训练与监控、导出与推理五个阶段；每一步都有对应的产物与常见失败点。</desc>
+                <defs>
+                    <marker id="fig-train-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#7c3aed"/></marker>
+                </defs>
+                <rect width="820" height="250" rx="16" fill="#faf8ff"/>
+                <g font-family="system-ui,'PingFang SC',sans-serif" text-anchor="middle">
+                    <g fill="#ede9fe" stroke="#8b5cf6" stroke-width="2">
+                        <rect x="20" y="40" width="140" height="70" rx="12"/>
+                        <rect x="176" y="40" width="140" height="70" rx="12"/>
+                        <rect x="332" y="40" width="140" height="70" rx="12"/>
+                        <rect x="488" y="40" width="140" height="70" rx="12" fill="#ccfbf1" stroke="#0d9488"/>
+                        <rect x="644" y="40" width="156" height="70" rx="12"/>
+                    </g>
+                    <g fill="#1e1b4b" font-size="12.5">
+                        <text x="90" y="70">原始录音</text><text x="90" y="90" font-size="11" fill="#6b7280">wav / mp3</text>
+                        <text x="246" y="70">清洗·重采样</text><text x="246" y="90" font-size="11" fill="#6b7280">16k / 16bit / mono</text>
+                        <text x="402" y="70">切分·标注</text><text x="402" y="90" font-size="11" fill="#6b7280">text 与音频对齐</text>
+                        <text x="558" y="70">配置 config</text><text x="558" y="90" font-size="11" fill="#0f766e">超参 / 声学参数</text>
+                        <text x="722" y="70">训练与监控</text><text x="722" y="90" font-size="11" fill="#6b7280">loss / 对齐图</text>
+                    </g>
+                    <g stroke="#7c3aed" stroke-width="2.5" fill="none" marker-end="url(#fig-train-a)">
+                        <path d="M162 75 H 172"/><path d="M318 75 H 328"/><path d="M474 75 H 484"/><path d="M630 75 H 640"/>
+                    </g>
+                    <g font-size="12" fill="#475569" text-anchor="start">
+                        <text x="40" y="150">产物：音频清单 + 干净波形 + 文本标注 + config + checkpoint</text>
+                        <text x="40" y="176">常见失败：底噪过大 · 音素集/词典缺词 · 对齐发散 · 过拟合验证集</text>
+                        <text x="40" y="202">监控重点：mel/loss 曲线平滑下降；对齐图形成清晰的对角线而不发散</text>
+                    </g>
+                    <text x="410" y="232" font-size="12" fill="#6b7280">导出后务必在验证集上听测，而不是只看 loss 数值</text>
+                </g>
+            </svg>
+            <figcaption>训练自己的模型是一条固定的管道：先把录音变成规格统一的干净波形与对齐标注，再用配置驱动训练循环，最后导出 checkpoint 做推理。loss 下降不等于听感变好，训练监控要同时看对齐图与验证集抽样。</figcaption>
+        </figure>
+
+        <h2>配置文件解析 — 读懂VITS的config.json</h2>
 
         <p>在启动训练之前，你需要面对一个绕不开的文件——配置文件。以VITS的config.json为例，我们来逐段读懂它的每个参数在做什么：</p>
 
@@ -102,7 +141,7 @@
 
         <p>几个值得特别注意的参数：<strong>sampling_rate</strong>必须与你的数据集一致，如果数据是16kHz但配置了22050Hz，模型输出的语音音调会完全错乱。<strong>batch_size</strong>直接影响模型训练的稳定性——VITS作为GAN架构，batch太小判别器学不稳定。如果显存不够（比如只有8GB），可以考虑梯度累积（gradient accumulation）来模拟更大的batch。<strong>mel_fmin</strong>和<strong>mel_fmax</strong>在中文场景下建议分别设为0和8000（16kHz采样率）——因为中文的声母（如zh/ch/sh）包含较多高频成分，保留高频信息有助于清晰度。</p>
 
-        <h3>训练监控：看什么？怎么看？</h3>
+        <h2>训练监控：看什么？怎么看？</h2>
 
         <p>训练启动后，你的终端开始疯狂滚动日志。新手最容易犯的错误是盯着某一个数字反复焦虑。实际上，你需要关注的指标分成三个层次：</p>
 
@@ -112,7 +151,7 @@
 
         <p><strong>第三层：注意力热图。</strong>Transformer编码器的注意力权重也值得定期检查。正常情况下，注意力分布应该集中在对角线上，体现文本序列的自回归特性。如果注意力分布完全发散或者集中在个别位置上，可能意味着模型陷入了"注意力崩溃"——这是Transformer训练TTS时的常见问题，通常可以通过调整学习率或增加warmup步数来解决。</p>
 
-        <h3>常见踩坑与诊断</h3>
+        <h2>常见踩坑与诊断</h2>
 
         <p>我在训练TTS模型的过程中踩过的坑，比我在教程里写的代码还多。下面这个表格总结了几类最常见的问题和解决方案：</p>
 
@@ -173,7 +212,7 @@
             <strong>血的教训：</strong>不要在训练过程中频繁中断和修改配置！每次修改后模型都需要重新收敛。更好的做法是：先跑一个微型版本（取100条数据），确认整个pipeline正确无误后，再用全量数据跑正式训练。微型训练只需要10-20分钟，可以在你吃午饭的时候跑完——等吃完了确认没问题再启动全量训练，这比训练一天后发现错了再重来高效得多。
         </div>
 
-        <h3>从训练到推理</h3>
+        <h2>从训练到推理</h2>
 
         <p>恭喜！经过几天（可能是一周）的等待，训练终于结束了。现在面对一堆checkpoint文件，你可能会想："选loss最低的那个肯定没错吧？"——<strong>千万不要这么做。</strong></p>
 
@@ -189,12 +228,24 @@
 
         <p>好了，从数据到模型，我们完整走了一遍TTS的训练之旅。这个过程可能会让你觉得"坑比路多"——但相信我，当你第一次听到自己训练出来的模型说出一句完整、自然的话时，那种成就感是无可替代的。下一章，我们来解决一个更核心的问题：<strong>模型训好了，怎么证明它真的"好"？</strong></p>
 
-        <div class="footer-nav">
+        <section aria-labelledby="refs-24">
+            <h2 id="refs-24">参考文献与出处</h2>
+            <ol class="refs">
+                <li>Kim et al. <em>Glow-TTS: A Generative Flow for Text-to-Speech via Monotonic Alignment Search</em>. arXiv:2005.11129, 2020（对齐与训练监控的背景）. <a href="https://arxiv.org/abs/2005.11129">arxiv.org/abs/2005.11129</a></li>
+                <li>Kim, Kong &amp; Son. <em>Conditional Variational Autoencoder with Adversarial Learning for End-to-End Text-to-Speech</em>（VITS）. arXiv:2106.06103, 2021. <a href="https://arxiv.org/abs/2106.06103">arxiv.org/abs/2106.06103</a></li>
+                <li>Ito &amp; Johnson. <em>The LJSpeech Dataset</em>. 2017. <a href="https://keithito.com/LJ-Speech-Dataset/">keithito.com/LJ-Speech-Dataset</a></li>
+                <li>SoX — Sound eXchange. <a href="https://sox.sourceforge.net/">sox.sourceforge.net</a></li>
+            </ol>
+            <p>训练时长、显存占用与超参推荐值随模型规模、数据集与硬件而变，正文中的数值为一般性参考；正式实验应在自己的验证集上重新确认。</p>
+        </section>
+
+        <nav class="footer-nav" aria-label="章节导航">
             <a href="23.html">← 上一章</a>
             <a href="index.html">📖 返回目录</a>
             <a href="25.html">下一章 →</a>
-        </div>
-    </div>
+        </nav>
+    </article>
+    </main>
 </div>
 </div>
 </body>

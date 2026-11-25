@@ -7,9 +7,10 @@
     <link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<a class="skip-link" href="#content">跳转至正文</a>
 <div class="double-border">
 <div class="container">
-    <div class="sidebar">
+    <nav class="sidebar" aria-label="课程目录">
         <h3>🤖 课程目录</h3>
         <ul class="chapter-list">
             <li><a href="01.html">第1章 课程导览：从机械到智能</a></li>
@@ -41,9 +42,10 @@
             <li><a href="27.html">第27章 2025-2026最新前沿</a></li>
             <li><a href="28.html">第28章 实战项目：构建个性化语音助手</a></li>
         </ul>
-    </div>
-    <div class="main-content">
-        <h2>第23章 开源TTS生态巡礼</h2>
+    </nav>
+    <main id="content" class="main-content">
+    <article>
+        <h1>第23章 开源TTS生态巡礼</h1>
 
         <p>大家好，我是你们的讲师。恭喜大家一路走到第23章！前22章我们把TTS从共振峰到大语言模型驱动的每个技术节点都过了一遍。现在你脑子里可能装着WaveNet的带洞卷积、Tacotron的注意力机制、VITS的变分推理、扩散模型的去噪过程——知识储备已经很扎实了。但一个现实的问题摆在面前：<strong>我想自己动手做一个TTS系统，难道要从零写一个模型吗？</strong></p>
 
@@ -51,7 +53,7 @@
 
         <p>但繁荣也带来了新的问题——项目太多了，选哪个？每个项目都有自己的设计哲学、依赖生态和擅长领域。今天这一章，我们就来巡礼2026年最重要的开源TTS项目，帮你理清这片"热带雨林"的全貌，并给出一套实用的选型决策框架。</p>
 
-        <h3>Coqui TTS — 从Mozilla TTS分叉而来的多架构工具箱</h3>
+        <h2>Coqui TTS — 从Mozilla TTS分叉而来的多架构工具箱</h2>
 
         <p>如果你只想记住一个开源TTS项目，那应该是Coqui TTS。它最初是Mozilla TTS的一个分支，在Mozilla于2021年裁撤语音团队后，由原核心团队独立维护并更名。目前它是GitHub上Star数最高的TTS框架之一，也是功能覆盖最全面的开源TTS工具包。</p>
 
@@ -73,7 +75,7 @@ tts-server --model_name tts_models/zh-CN/baker/tacotron2-DDC-GST</code></pre>
 
         <p>Coqui TTS还内置了 speaker encoder 用于多说话人微调、语言嵌入用于多语言扩展、以及一系列实用的数据预处理工具。不过它也不是没有缺点：文档更新相对较慢，部分新架构的实现不够完善，中文社区的支持主要依赖第三方贡献。</p>
 
-        <h3>ESPnet-TTS — 学术界的论文复现第一选择</h3>
+        <h2>ESPnet-TTS — 学术界的论文复现第一选择</h2>
 
         <p>如果你在阅读TTS论文时经常想："这个方法的开源实现去哪找？"那么ESPnet-TTS大概率是你需要的答案。ESPnet是来自日本名古屋工业大学的端到端语音处理工具包，最初专注于ASR（语音识别），后来扩展到TTS、语音翻译、声音事件检测等多个方向。</p>
 
@@ -85,7 +87,7 @@ tts-server --model_name tts_models/zh-CN/baker/tacotron2-DDC-GST</code></pre>
 
         <p>ESPnet-TTS的缺点也比较明显：依赖链较重（需要ESPnet全套环境），入门曲线比Coqui TTS陡峭不少。如果你只是想快速合成语音，ESPnet不是最佳选择；但如果你想深入理解某个模型并做学术研究，它很可能是最好的选项。</p>
 
-        <h3>GPT-SoVITS — 中文社区最活跃的少样本语音克隆</h3>
+        <h2>GPT-SoVITS — 中文社区最活跃的少样本语音克隆</h2>
 
         <p>如果说Coqui TTS是"瑞士军刀"，那GPT-SoVITS就是"中文语音克隆的AK-47"——专为中文场景设计，上手快、效果好、社区极度活跃。截至2026年，它在GitHub上已经积累了超过7万Star，是目前中文AI语音领域最受关注的开源项目。</p>
 
@@ -97,7 +99,7 @@ tts-server --model_name tts_models/zh-CN/baker/tacotron2-DDC-GST</code></pre>
             <strong>注意：</strong>GPT-SoVITS虽然效果惊艳，但它的开源协议并不宽松（非商业用途免费，商业使用需要授权），而且它的代码库更偏向"效果优先，工程次之"，代码组织和文档质量参差不齐。如果你需要构建生产级TTS系统，建议谨慎评估其工程化可行性。
         </div>
 
-        <h3>Bert-VITS2 — VITS + BERT语义特征的音色克隆标杆</h3>
+        <h2>Bert-VITS2 — VITS + BERT语义特征的音色克隆标杆</h2>
 
         <p>Bert-VITS2可以看作是VITS架构在中文语音克隆方向上的集大成者。它的核心创新很直观：<strong>用预训练BERT模型的深层语义表示替代传统的音素/拼音输入</strong>，让TTS模型在合成时能更好地理解文本的语义和语境信息，从而生成更自然、韵律更丰富的语音。</p>
 
@@ -105,7 +107,7 @@ tts-server --model_name tts_models/zh-CN/baker/tacotron2-DDC-GST</code></pre>
 
         <p>Bert-VITS2在中文音色克隆评测中持续名列前茅，而且还扩展了对日文和英文的支持。项目本身也提供了非常完整的训练pipeline和WebUI交互界面。对于中文语音克隆需求，它和GPT-SoVITS是目前最主流的两个选择——前者语义理解更强，后者在少样本场景下更灵活。</p>
 
-        <h3>其他值得关注的开源项目</h3>
+        <h2>其他值得关注的开源项目</h2>
 
         <p>除了上面四个代表性项目，开源TTS生态中还有一批各具特色的优秀项目，这里快速介绍几个：</p>
 
@@ -199,7 +201,42 @@ tts-server --model_name tts_models/zh-CN/baker/tacotron2-DDC-GST</code></pre>
         </table>
 </div>
 
-        <h3>选型决策框架</h3>
+        <figure>
+            <svg role="img" aria-labelledby="fig-eco-t fig-eco-d" viewBox="0 0 820 360" xmlns="http://www.w3.org/2000/svg">
+                <title id="fig-eco-t">开源 TTS 项目在“音色能力—工程易用性”平面上的相对位置</title>
+                <desc id="fig-eco-d">横轴为工程易用性（左侧偏研究复现，右侧偏开箱即用），纵轴为音色能力（下方为单说话人/通用，上方为零样本克隆）；图中标注 Coqui、ESPnet、GPT-SoVITS、Bert-VITS2、CosyVoice、F5-TTS、Kokoro、ChatTTS 的大致位置。</desc>
+                <rect width="820" height="360" rx="16" fill="#faf8ff"/>
+                <g font-family="system-ui,'PingFang SC',sans-serif">
+                    <line x1="80" y1="180" x2="500" y2="180" stroke="#94a3b8" stroke-width="1.5"/>
+                    <line x1="290" y1="40" x2="290" y2="320" stroke="#94a3b8" stroke-width="1.5"/>
+                    <text x="500" y="200" text-anchor="end" font-size="12" fill="#64748b">工程易用 / 生态友好 →</text>
+                    <text x="290" y="34" text-anchor="middle" font-size="12" fill="#64748b">↑ 零样本克隆 / 强音色能力</text>
+                    <text x="290" y="336" text-anchor="middle" font-size="12" fill="#64748b">↓ 单说话人 / 通用合成</text>
+                    <text x="96" y="200" font-size="12" fill="#64748b">研究复现优先</text>
+                    <g font-size="11.5" fill="#1e293b">
+                        <circle cx="140" cy="90" r="5" fill="#6366f1"/><text x="150" y="94">ESPnet-TTS</text>
+                        <circle cx="200" cy="120" r="5" fill="#6366f1"/><text x="210" y="124">F5-TTS</text>
+                        <circle cx="350" cy="80" r="5" fill="#0d9488"/><text x="360" y="84">GPT-SoVITS</text>
+                        <circle cx="400" cy="130" r="5" fill="#0d9488"/><text x="410" y="134">Bert-VITS2</text>
+                        <circle cx="330" cy="150" r="5" fill="#0d9488"/><text x="340" y="168">CosyVoice</text>
+                        <circle cx="420" cy="192" r="5" fill="#0ea5e9"/><text x="430" y="196">ChatTTS</text>
+                        <circle cx="280" cy="252" r="5" fill="#0ea5e9"/><text x="290" y="256">Coqui TTS</text>
+                        <circle cx="430" cy="268" r="5" fill="#0ea5e9"/><text x="440" y="272">Kokoro</text>
+                    </g>
+                    <g font-size="12" fill="#475569" opacity="0.75">
+                        <text x="150" y="70">上游框架，配置复杂</text>
+                        <text x="600" y="80">工程链完整、社区活跃</text>
+                    </g>
+                    <text x="600" y="120" font-size="12" fill="#6b7280">颜色：蓝 = 通用/研究友好</text>
+                    <text x="600" y="142" font-size="12" fill="#6b7280">青 = 克隆/中文生态</text>
+                    <text x="600" y="164" font-size="12" fill="#6b7280">位置为教学示意，非基准测试</text>
+                    <text x="600" y="186" font-size="12" fill="#6b7280">选型还需看开源协议与部署成本</text>
+                </g>
+            </svg>
+            <figcaption>把项目放在“音色能力—工程易用性”平面上更容易看清差异：左上角偏研究复现（ESPnet、F5-TTS），右上与右侧偏克隆与中文生态（GPT-SoVITS、Bert-VITS2、CosyVoice、ChatTTS），下部则是偏通用、易部署的选择（Coqui、Kokoro）。坐标仅为定性示意。</figcaption>
+        </figure>
+
+        <h2>选型决策框架</h2>
 
         <p>面对这么多项目，如何选择适合自己的？我建议你从四个维度来评估：</p>
 
@@ -217,12 +254,25 @@ tts-server --model_name tts_models/zh-CN/baker/tacotron2-DDC-GST</code></pre>
 
         <p>在这一章中，我们走马观花地浏览了2026年开源TTS生态的全景。从功能全面的Coqui TTS，到学术导向的ESPnet-TTS，从中文本土双雄GPT-SoVITS和Bert-VITS2，到各具特色的Kokoro、CosyVoice、F5-TTS、ChatTTS，我希望你能感受到一件事：<strong>TTS开源社区已经足够成熟，你不需要从零开始</strong>。下一章，我们会把这些工具真正用起来——选一个开源框架，走一遍从数据准备到模型训练再到推理的完整流程。真正动手的时刻到了！</p>
 
-        <div class="footer-nav">
+        <section aria-labelledby="refs-23">
+            <h2 id="refs-23">参考文献与出处</h2>
+            <ol class="refs">
+                <li>Coqui TTS（原 Mozilla TTS）. GitHub: <a href="https://github.com/coqui-ai/TTS">github.com/coqui-ai/TTS</a></li>
+                <li>ESPnet. GitHub: <a href="https://github.com/espnet/espnet">github.com/espnet/espnet</a>；Watanabe et al. <em>ESPnet: End-to-End Speech Processing Toolkit</em>. arXiv:1804.00015, 2018. <a href="https://arxiv.org/abs/1804.00015">arxiv.org/abs/1804.00015</a></li>
+                <li>GPT-SoVITS. GitHub: <a href="https://github.com/RVC-Boss/GPT-SoVITS">github.com/RVC-Boss/GPT-SoVITS</a></li>
+                <li>Bert-VITS2. GitHub: <a href="https://github.com/fishaudio/Bert-VITS2">github.com/fishaudio/Bert-VITS2</a></li>
+                <li>CosyVoice. arXiv:2407.05407, 2024. <a href="https://arxiv.org/abs/2407.05407">arxiv.org/abs/2407.05407</a>；F5-TTS. arXiv:2410.06885. <a href="https://arxiv.org/abs/2410.06885">arxiv.org/abs/2410.06885</a></li>
+            </ol>
+            <p>对照表中的 GitHub Stars、评测排名与协议描述随项目持续变化，应以各项目仓库当前页面为准；项目在平面图中的位置为教学示意，非基准测试结果。使用前请逐项确认开源协议对商用场景的限定。</p>
+        </section>
+
+        <nav class="footer-nav" aria-label="章节导航">
             <a href="22.html">← 上一章</a>
             <a href="index.html">📖 返回目录</a>
             <a href="24.html">下一章 →</a>
-        </div>
-    </div>
+        </nav>
+    </article>
+    </main>
 </div>
 </div>
 </body>
