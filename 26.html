@@ -7,9 +7,10 @@
     <link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<a class="skip-link" href="#content">跳转至正文</a>
 <div class="double-border">
 <div class="container">
-    <div class="sidebar">
+    <nav class="sidebar" aria-label="课程目录">
         <h3>🤖 课程目录</h3>
         <ul class="chapter-list">
             <li><a href="01.html">第1章 课程导览：从机械到智能</a></li>
@@ -41,9 +42,10 @@
             <li><a href="27.html">第27章 2025-2026最新前沿</a></li>
             <li><a href="28.html">第28章 实战项目：构建个性化语音助手</a></li>
         </ul>
-    </div>
-    <div class="main-content">
-        <h2>第26章 多模态全双工系统</h2>
+    </nav>
+    <main id="content" class="main-content">
+    <article>
+        <h1>第26章 多模态全双工系统</h1>
 
         <p>大家好，我是你们的讲师。在开始本章之前，我想请大家做一个小实验：打开手机上的任意一个语音助手，对它说"帮我查一下明天的天气"，然后观察从你说完话到它开始回答之间过去了多久。你大概率会发现——至少等了1到2秒。这1到2秒里发生了什么？你的语音先被ASR转成文字，LLM再思考如何回答，然后TTS把回答念出来。三个模型接力跑，每一步都留下延迟的脚印。</p>
 
@@ -63,7 +65,7 @@
 
         <p>多模态全双工系统要解决的，正是这个根本性的问题。它把TTS从一个孤立的"念稿机器"，变成了一个多模态对话系统里的"说话模块"——这个系统同时听着、看着、说着，并且知道什么时候该说什么。</p>
 
-        <h3>级联系统的天花板</h3>
+        <h2>级联系统的天花板</h2>
 
         <p>最容易想到的方案就是<strong>级联（Cascade）</strong>：把ASR、LLM、TTS三个模块像搭积木一样串起来。这个方案的好处是每个模块都可以独立开发、独立优化、独立替换。坏处也很明显——延迟。</p>
 
@@ -100,7 +102,7 @@ def cascade_latency():
             <strong>核心洞察：</strong>级联系统最大的问题不是"慢"本身，而是"慢"限制了交互范式的根本改变。如果每次对话都要等1-2秒，你就永远无法实现自然的人类对话节奏——包括打断、重叠、填充词（嗯/啊/哦）和情感共鸣。
         </div>
 
-        <h3>语音到语音（S2S）端到端</h3>
+        <h2>语音到语音（S2S）端到端</h2>
 
         <p>如果信息丢失的根源在于文本中间表示，那么最直接的解决方案就是——<strong>跳过文本，直接用音频对话音频</strong>。这就是语音到语音（Speech-to-Speech, S2S）端到端模型的核心理念。</p>
 
@@ -112,7 +114,50 @@ def cascade_latency():
             <strong>技术要点：</strong>S2S架构的核心挑战有两个。第一是"连续输入对齐"——音频是连续的，没有文本里分词那样的天然边界，模型需要自己学会在哪里"断句"。第二是"流式编解码"——模型必须在用户还在说话时就开始推理，不能等到用户说完整句话才启动。这两个问题至今仍是全双工系统的核心研究课题。
         </div>
 
-        <h3>Moshi：首个实时全双工系统</h3>
+        <figure>
+            <svg role="img" aria-labelledby="fig-fd-t fig-fd-d" viewBox="0 0 820 340" xmlns="http://www.w3.org/2000/svg">
+                <title id="fig-fd-t">级联系统与全双工系统的延迟结构对比</title>
+                <desc id="fig-fd-d">上半部分为级联系统：ASR、LLM、TTS 串联，延迟逐步累加；下半部分为全双工系统：单一模型同时维护听与说两条流，听与说时间上重叠。</desc>
+                <defs>
+                    <marker id="fig-fd-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#7c3aed"/></marker>
+                </defs>
+                <rect width="820" height="340" rx="16" fill="#faf8ff"/>
+                <g font-family="system-ui,'PingFang SC',sans-serif" text-anchor="middle">
+                    <text x="20" y="28" text-anchor="start" font-size="13" font-weight="600" fill="#5b21b6">级联（Cascade）：串行累加</text>
+                    <g fill="#fee2e2" stroke="#ef4444" stroke-width="2">
+                        <rect x="20" y="44" width="150" height="56" rx="10"/>
+                        <rect x="215" y="44" width="150" height="56" rx="10"/>
+                        <rect x="410" y="44" width="150" height="56" rx="10"/>
+                    </g>
+                    <g fill="#1e1b4b" font-size="12.5">
+                        <text x="95" y="68">ASR</text><text x="95" y="88" font-size="11" fill="#991b1b">≈ 500ms</text>
+                        <text x="290" y="68">LLM</text><text x="290" y="88" font-size="11" fill="#991b1b">≈ 350ms</text>
+                        <text x="485" y="68">TTS</text><text x="485" y="88" font-size="11" fill="#991b1b">≈ 350ms</text>
+                    </g>
+                    <g stroke="#ef4444" stroke-width="2.5" fill="none" marker-end="url(#fig-fd-a)">
+                        <path d="M172 72 H 211"/><path d="M367 72 H 406"/>
+                    </g>
+                    <text x="600" y="76" text-anchor="start" font-size="12.5" fill="#7f1d1d">总延迟 ≈ 1.2s 起（经验值）</text>
+                    <line x1="20" y1="130" x2="800" y2="130" stroke="#c4b5fd" stroke-dasharray="4 4"/>
+                    <text x="20" y="164" text-anchor="start" font-size="13" font-weight="600" fill="#0f766e">全双工（Full-Duplex）：听与说并行</text>
+                    <g fill="#ccfbf1" stroke="#0d9488" stroke-width="2">
+                        <rect x="20" y="182" width="610" height="46" rx="10"/>
+                        <rect x="20" y="244" width="610" height="46" rx="10" fill="#e0f2fe" stroke="#0ea5e9"/>
+                    </g>
+                    <g font-size="12.5">
+                        <text x="325" y="210" fill="#115e59">听：持续接收用户音频流（可被打断）</text>
+                        <text x="325" y="272" fill="#075985">说：与“听”同步生成回答（重叠、插话）</text>
+                    </g>
+                    <text x="680" y="218" text-anchor="start" font-size="12" fill="#6b7280">单一模型</text>
+                    <text x="680" y="238" text-anchor="start" font-size="12" fill="#6b7280">无文本瓶颈</text>
+                    <text x="680" y="280" text-anchor="start" font-size="12" fill="#6b7280">副语言保留</text>
+                    <text x="410" y="326" text-anchor="middle" font-size="12" fill="#6b7280">级联的延迟与文本瓶颈是结构性的；全双工用并行流换回自然对话节奏（延迟数值为教学示意）</text>
+                </g>
+            </svg>
+            <figcaption>级联把 ASR、LLM、TTS 串成一条链，延迟逐段累加，中间的文本表示还会丢掉语气与情感；全双工让同一个模型同时维护“听”和“说”两条流，从而支持重叠与打断。图中延迟数值为教学量级示意，非具体系统实测。</figcaption>
+        </figure>
+
+        <h2>Moshi：首个实时全双工系统</h2>
 
         <p>2024年9月，法国AI实验室Kyutai发布了<strong>Moshi</strong>，这是人类历史上第一个真正意义上的实时全双工语音对话系统。它在当时引发了极大的轰动——不是因为它的论文有多惊艳（虽然论文本身也很好），而是因为Kyutai在社交媒体上直播了Moshi的实时对话demo，效果震撼了所有人。</p>
 
@@ -166,7 +211,7 @@ class MoshiInnerMonologue:
 
         <p>Moshi还采用了<strong>深度-时间分解</strong>（Depth-Time Decomposition）来降低计算复杂度。传统方式是在每个时间步同时预测多层音频表示，而Moshi将多层表示分解到不同的"深度"维度，让模型可以在每个时间步只预测一层，从而大幅减少计算量。这让7B参数的Moshi能够在消费级GPU上运行（单张A100即可），而不是像某些大模型那样需要多卡集群。</p>
 
-        <h3>GPT-4o的语音模式</h3>
+        <h2>GPT-4o的语音模式</h2>
 
         <p>几乎在Moshi发布的同时，OpenAI在2024年5月发布了<strong>GPT-4o</strong>（"o"代表"omni"，全模态）。GPT-4o虽然是多模态模型（文本、图像、音频、视频），但其语音模式在TTS社区引发了最大关注。</p>
 
@@ -178,7 +223,7 @@ class MoshiInnerMonologue:
             <strong>注意：</strong>GPT-4o的语音模式经历了多次迭代。2024年5月首次发布时，OpenAI演示了令人惊叹的实时对话能力，但2024年7月推出的实际产品版本（"语音模式Alpha"）在某些方面做了功能缩减——比如不再支持视频输入、延迟控制更保守。这提醒我们：demo效果和产品级部署之间存在巨大差距，尤其是涉及安全审核（模型不能生成不可控的语音）和计算成本控制时。
         </div>
 
-        <h3>Qwen系列的全双工演进</h3>
+        <h2>Qwen系列的全双工演进</h2>
 
         <p>国内厂商在2025年也交出了令人瞩目的答卷。</p>
 
@@ -196,7 +241,7 @@ class MoshiInnerMonologue:
 
         <p>Qwen3-Omni的32码本MTP尤其值得关注。传统音频LLM每个时间步只预测一个音频token，相当于"一个字一个字地说话"。32码本MTP让模型每个时间步预测一大段音频，相当于"一句话一句话地说话"，大幅提升了推理速度和音频质量。</p>
 
-        <h3>级联vs端到端：路线之争</h3>
+        <h2>级联vs端到端：路线之争</h2>
 
         <p>现在摆在全双工系统面前的，是一场经典的"工程vs学术"路线之争：</p>
 
@@ -308,12 +353,24 @@ class MoshiInnerMonologue:
 
         <p>从级联到端到端，从单一语音到多模态，全双工系统把TTS技术的边界从"怎么说得像真人"扩展到了"怎么像真人一样对话"。在下一章中，我们将走进2025-2026年最前沿的TTS技术，看看LongCat-AudioDiT、VoxCPM2、Cartesia Sonic-3等新秀模型正在如何重新定义TTS的可能边界。让我们继续这一场探索之旅！</p>
 
-        <div class="footer-nav">
+        <section aria-labelledby="refs-26">
+            <h2 id="refs-26">参考文献与出处</h2>
+            <ol class="refs">
+                <li>Défossez et al. <em>Moshi: a Speech-Text Foundation Model for Real-Time Dialogue</em>. arXiv:2410.00037, 2024. <a href="https://arxiv.org/abs/2410.00037">arxiv.org/abs/2410.00037</a></li>
+                <li>Nguyen et al. <em>Generative Spoken Dialogue Language Modeling</em>（dGSLM）. arXiv:2203.16502, 2022. <a href="https://arxiv.org/abs/2203.16502">arxiv.org/abs/2203.16502</a></li>
+                <li>OpenAI. <em>GPT-4o 语音模式系统卡片</em>（产品发布说明，非同行评审论文）. <a href="https://openai.com/index/hello-gpt-4o/">openai.com/index/hello-gpt-4o/</a></li>
+                <li>Qwen Team. <em>Qwen2.5-Omni Technical Report</em>. arXiv:2503.20215, 2025. <a href="https://arxiv.org/abs/2503.20215">arxiv.org/abs/2503.20215</a></li>
+            </ol>
+            <p>图中延迟数值为教材式量级示意，用于说明级联与全双工的延迟结构差异，非具体系统实测结果；GPT-4o 与 Qwen 的语音能力描述以其官方发布为准。</p>
+        </section>
+
+        <nav class="footer-nav" aria-label="章节导航">
             <a href="25.html">← 上一章</a>
             <a href="index.html">📖 返回目录</a>
             <a href="27.html">下一章 →</a>
-        </div>
-    </div>
+        </nav>
+    </article>
+    </main>
 </div>
 </div>
 </body>
