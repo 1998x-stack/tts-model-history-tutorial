@@ -203,3 +203,22 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
     body { padding: 10px; }
     .main-content { padding: 20px; }
 }
+
+/* === Interactive teaching demos === */
+.demo {
+    margin: 26px 0; padding: 18px; background: #f7fbff;
+    border: 1px solid #a5c9e8; border-radius: 18px;
+}
+.demo h3 { margin-top: 0; color: #0c4a6e; }
+.demo-controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: flex-end; margin: 12px 0; }
+.demo-controls label { font-size: 0.92rem; color: #334155; display: flex; flex-direction: column; gap: 5px; }
+.demo-controls input[type="range"] { width: 210px; max-width: 60vw; }
+.demo-output { font-family: 'JetBrains Mono', monospace; font-size: 0.95rem; color: #0c4a6e; font-weight: 600; }
+.demo-btn { font: inherit; font-size: 0.9rem; padding: 7px 16px; border-radius: 999px; border: 1px solid #0ea5e9; background: #e0f2fe; color: #0c4a6e; cursor: pointer; }
+.demo-btn:hover { background: #bae6fd; }
+.demo-btn[aria-pressed="true"] { background: #0ea5e9; color: #fff; }
+.demo-stage { background: #fff; border-radius: 14px; padding: 14px; border: 1px dashed #a5c9e8; margin-top: 12px; }
+.demo-stage svg { display: block; width: 100%; height: auto; max-width: 100%; }
+.demo-status { min-height: 1.4em; margin-top: 10px; font-size: 0.9rem; color: #0c4a6e; font-weight: 600; }
+.demo-fallback { color: #475569; font-size: 0.92rem; line-height: 1.8; }
+@media print { .demo-controls, .demo-status { display: none; } }
