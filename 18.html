@@ -282,6 +282,33 @@ print(disambiguator.predict("这种行为不可取"))
 
         <p>基于BERT的方法在多音字消歧上可以达到98%以上的准确率。但剩下的2%就是"噩梦"所在——比如"我在人行道上走着"中的"行"（人行道，应读xíng，但容易被误判为人"行"）。这些边界情况往往需要额外的领域知识和规则来弥补。</p>
 
+        <section class="demo" aria-labelledby="demo-fe-h">
+            <h3 id="demo-fe-h">动手试：前端把一句话拆成音素与韵律</h3>
+            <p>选择一句示例，看文本正则化（TN）、字音转换（G2P）与韵律标注如何依次处理它——尤其注意多音字“长”在不同上下文里的不同读法。（以下均为教学示例。）</p>
+            <div class="demo-controls">
+                <label for="demo-fe-sel">示例句子
+                    <select id="demo-fe-sel">
+                        <option value="0">今天气温25℃。</option>
+                        <option value="1">他长大了。</option>
+                        <option value="2">G25长深高速堵车了。</option>
+                        <option value="3">妈妈在这儿。</option>
+                    </select>
+                </label>
+                <button type="button" class="demo-btn" id="demo-fe-next">下一个例子</button>
+            </div>
+            <div class="demo-stage">
+                <table aria-label="前端处理结果">
+                    <tbody>
+                        <tr><th scope="row">TN 后</th><td id="demo-fe-tn"></td></tr>
+                        <tr><th scope="row">拼音（带声调）</th><td id="demo-fe-py"></td></tr>
+                        <tr><th scope="row">韵律（# 停顿 / = 重音）</th><td id="demo-fe-pr"></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="demo-status" id="demo-fe-status" role="status" aria-live="polite">已显示「今天气温25℃。」</p>
+            <noscript><p class="demo-fallback">未启用 JavaScript 时，可参考正文图：前端依次做 TN → 分词 → G2P → 韵律预测。</p></noscript>
+        </section>
+
         <h2>韵律结构预测</h2>
 
         <p>有了正确的拼音之后，还需要让机器知道在哪里停顿、哪里重读。这是决定TTS输出是否"自然"的关键环节。</p>
@@ -406,5 +433,28 @@ def predict_prosody(tokens, model):
     </main>
 </div>
 </div>
+<script>
+(function () {
+    var sel = document.getElementById('demo-fe-sel');
+    if (!sel) return;
+    var tnEl = document.getElementById('demo-fe-tn'), pyEl = document.getElementById('demo-fe-py');
+    var prEl = document.getElementById('demo-fe-pr'), st = document.getElementById('demo-fe-status');
+    var next = document.getElementById('demo-fe-next');
+    var DATA = [
+        { raw: '今天气温25\u2103。', tn: '今天气温二十五摄氏度。', py: 'j\u012bn ti\u0101n q\u00ec w\u0113n \u00e8r sh\u00ed w\u01d4 sh\u00e8 sh\u00ec d\u00f9', pr: '\u4eca\u5929\u6c14\u6e29\u4e8c\u5341\u4e94\u6444\u6c0f\u5ea6#' },
+        { raw: '他长大了。', tn: '他长大了。', py: 't\u0101 zh\u01ceng d\u00e0 le', pr: '\u4ed6=\u957f\u5927\u4e86#' },
+        { raw: 'G25长深高速堵车了。', tn: 'G二五长深高速堵车了。', py: 'ch\u00e1ng sh\u0113n g\u0101o s\u00f9 d\u01d4 ch\u0113 le', pr: 'G\u4e8c\u4e94=\u957f\u6df1\u9ad8\u901f=\u5835\u8f66\u4e86#' },
+        { raw: '妈妈在这儿。', tn: '妈妈在这儿。', py: 'm\u0101 ma z\u00e0i zh\u00e8r', pr: '\u5988\u5988=\u5728\u8fd9\u513f#' }
+    ];
+    function render() {
+        var it = DATA[parseInt(sel.value, 10)];
+        tnEl.textContent = it.tn; pyEl.textContent = it.py; prEl.textContent = it.pr;
+        st.textContent = '已显示「' + it.raw + '」';
+    }
+    sel.addEventListener('change', render);
+    if (next) next.addEventListener('click', function () { sel.value = (parseInt(sel.value, 10) + 1) % DATA.length; render(); });
+    render();
+})();
+</script>
 </body>
 </html>
