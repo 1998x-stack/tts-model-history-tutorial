@@ -142,9 +142,33 @@ def dilated_causal_conv(x, kernel, dilation):
             output[t] += padded[idx] * kernel[k]
     return output
 
-# WaveNet堆叠了30+层，dilation从1开始指数增长：
-# 每10层为一个block，1,2,4,...,512 然后重置
-# 30层 → 感受野 ≈ 2^10 * 10 ≈ 10240个样本（≈0.64秒 @16kHz）</code></pre>
+# WaveNet堆叠数十层，dilation 按 1,2,4,… 指数增长，每隔若干层重置
+# 以核大小 2、dilation 1,2,4,...,512 重复 3 个 block 为例：
+#   感受野 = 1 + (2-1) × 3×(1+2+…+512) = 3070 个采样点 ≈ 0.19 秒 @16kHz</code></pre>
+
+<section class="demo" aria-labelledby="demo-dilation-h">
+    <h3 id="demo-dilation-h">动手试：层数决定“看多远”</h3>
+    <p>这里固定卷积核大小为 2、扩张率按 1,2,4,… 逐层翻倍（与 WaveNet 的堆叠方式一致）。拖动滑块改变层数，看单个输出节点能回溯到多少个输入采样点。</p>
+    <div class="demo-controls">
+        <label for="demo-dilation-layers">卷积层数 <span class="demo-output" id="demo-dilation-layers-out">3 层</span>
+            <input type="range" id="demo-dilation-layers" min="1" max="12" step="1" value="3">
+        </label>
+        <button type="button" class="demo-btn" id="demo-dilation-reset">快速跳到 10 层</button>
+    </div>
+    <div class="demo-stage">
+        <svg viewBox="0 0 760 150" role="img" aria-labelledby="demo-dilation-svg-t">
+            <title id="demo-dilation-svg-t">扩张因果卷积感受野随层数增长</title>
+            <rect x="0" y="30" width="740" height="46" rx="10" fill="#eef2ff" stroke="#c4b5fd"/>
+            <rect id="demo-dilation-bar" x="0" y="30" width="120" height="46" rx="10" fill="#8b5cf6" opacity="0.85"/>
+            <text x="0" y="20" font-size="13" fill="#4c1d95">单个输出节点的感受野（采样点数）</text>
+            <text x="0" y="105" font-size="13" fill="#64748b">0</text>
+            <text x="760" y="105" font-size="13" fill="#64748b" text-anchor="end">2¹² = 4096</text>
+            <text x="0" y="132" font-size="13" fill="#166534" id="demo-dilation-cap"></text>
+        </svg>
+    </div>
+    <p class="demo-status" id="demo-dilation-status" role="status" aria-live="polite">3 层 → 感受野 8 个采样点 ≈ 0.50 ms（16 kHz）</p>
+    <noscript><p class="demo-fallback">未启用 JavaScript 时，可按公式估算：核大小 2、扩张率 1,2,4,… 时，L 层的感受野为 2 的 L 次方个采样点；在 16 kHz 下除以 16000 即得秒数。</p></noscript>
+</section>
 
         <p>这个设计有多精妙？30层扩张因果卷积叠加后，感受野可以达到数千个采样点——足以覆盖语音中的音素级依赖。而参数量并不比一个小型CNN大多少。</p>
 
@@ -298,5 +322,28 @@ def dilated_causal_conv(x, kernel, dilation):
     </main>
 </div>
 </div>
+<script>
+(function () {
+    var slider = document.getElementById('demo-dilation-layers');
+    if (!slider) return;
+    var outLayers = document.getElementById('demo-dilation-layers-out');
+    var bar = document.getElementById('demo-dilation-bar');
+    var cap = document.getElementById('demo-dilation-cap');
+    var status = document.getElementById('demo-dilation-status');
+    var MAXL = 12, FULL = 740;
+    function render() {
+        var L = parseInt(slider.value, 10);
+        var rf = Math.pow(2, L);
+        bar.setAttribute('width', Math.max(4, Math.round(rf / Math.pow(2, MAXL) * FULL)));
+        outLayers.textContent = L + ' 层';
+        cap.textContent = 'dilation 1 … ' + Math.pow(2, L - 1) + '，感受野 ' + rf + ' 点';
+        status.textContent = L + ' 层 → 感受野 ' + rf + ' 个采样点 ≈ ' + (rf / 16).toFixed(2) + ' ms（16 kHz 教学示意）';
+    }
+    slider.addEventListener('input', render);
+    var reset = document.getElementById('demo-dilation-reset');
+    if (reset) reset.addEventListener('click', function () { slider.value = 10; render(); });
+    render();
+})();
+</script>
 </body>
 </html>
