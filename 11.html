@@ -123,6 +123,25 @@ def length_regulator(hidden_states, duration):
 # 展开结果:   [ni,ni,ni, hao,hao,hao,hao, shi,shi,shi, jie,jie,jie,jie]
 # 共 3+4+3+4 = 14 帧，正好对应梅尔频谱的时间维度</code></pre>
 
+<section class="demo" aria-labelledby="demo-lr-h">
+    <h3 id="demo-lr-h">动手试：长度调节器怎么把音素“拉”成帧</h3>
+    <p>这里的音素 <code>h ɛ l oʊ</code> 由时长预测器给出帧数 [3, 4, 3, 4]，共 14 帧。拖动“语速系数”改变每个音素的时长（乘以系数后取整，最少 1 帧），看长度调节器展开出的帧序列如何伸缩。</p>
+    <div class="demo-controls">
+        <label for="demo-lr-speed">语速系数 <span class="demo-output" id="demo-lr-speed-out">1.0×</span>
+            <input type="range" id="demo-lr-speed" min="0.5" max="1.5" step="0.1" value="1">
+        </label>
+        <button type="button" class="demo-btn" id="demo-lr-reset">查看 0.8×（说快 20%）</button>
+    </div>
+    <div class="demo-stage">
+        <svg viewBox="0 0 760 110" role="img" aria-labelledby="demo-lr-svg-t">
+            <title id="demo-lr-svg-t">长度调节器按音素时长展开的帧序列</title>
+            <g id="demo-lr-grid"></g>
+        </svg>
+    </div>
+    <p class="demo-status" id="demo-lr-status" role="status" aria-live="polite">1.0× → 展开 14 帧</p>
+    <noscript><p class="demo-fallback">未启用 JavaScript 时：总帧数 = Σ round(时长ᵢ × 语速系数)，此处时长 [3,4,3,4] 在 1.0× 下为 14 帧。</p></noscript>
+</section>
+
         <p>有了长度调节器，FastSpeech可以：</p>
         <ul>
             <li><strong>并行生成：</strong>前馈Transformer一次性处理所有音素，长度调节器一次性展开所有帧，没有顺序依赖。</li>
@@ -270,5 +289,44 @@ L_total = L_mel + λ_pitch * L_pitch + λ_energy * L_energy + λ_dur * L_dur</co
     </main>
 </div>
 </div>
+<script>
+(function () {
+    var sp = document.getElementById('demo-lr-speed');
+    if (!sp) return;
+    var grid = document.getElementById('demo-lr-grid');
+    var out = document.getElementById('demo-lr-speed-out');
+    var st = document.getElementById('demo-lr-status');
+    var reset = document.getElementById('demo-lr-reset');
+    var base = [3, 4, 3, 4], labels = ['h', '\u025b', 'l', 'o\u028a'];
+    var colors = ['#a5b4fc', '#fca5a5', '#86efac', '#fcd34d'], NS = 'http://www.w3.org/2000/svg';
+    function render() {
+        var f = parseFloat(sp.value);
+        var durs = base.map(function (d) { return Math.max(1, Math.round(d * f)); });
+        var total = durs.reduce(function (a, b) { return a + b; }, 0);
+        var cw = Math.min(56, Math.floor(720 / total));
+        grid.textContent = '';
+        var x = 20;
+        durs.forEach(function (n, i) {
+            var g = document.createElementNS(NS, 'g');
+            for (var k = 0; k < n; k++) {
+                var r = document.createElementNS(NS, 'rect');
+                r.setAttribute('x', x); r.setAttribute('y', 28); r.setAttribute('width', cw - 3);
+                r.setAttribute('height', 34); r.setAttribute('rx', 5); r.setAttribute('fill', colors[i]);
+                g.appendChild(r); x += cw;
+            }
+            var t = document.createElementNS(NS, 'text');
+            t.setAttribute('x', x - n * cw / 2); t.setAttribute('y', 88);
+            t.setAttribute('text-anchor', 'middle'); t.setAttribute('font-size', 13); t.setAttribute('fill', '#334155');
+            t.textContent = labels[i] + ' (' + n + ')';
+            g.appendChild(t); grid.appendChild(g);
+        });
+        out.textContent = f.toFixed(1) + '\u00d7';
+        st.textContent = f.toFixed(1) + '\u00d7 \u2192 \u5c55\u5f00 ' + total + ' \u5e27';
+    }
+    sp.addEventListener('input', render);
+    if (reset) reset.addEventListener('click', function () { sp.value = 0.8; render(); });
+    render();
+})();
+</script>
 </body>
 </html>
