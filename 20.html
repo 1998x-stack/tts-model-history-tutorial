@@ -167,6 +167,31 @@ def flow_matching_loss(model, x0, condition):
 
         <p>看到这个损失函数了吗？它比扩散模型的损失（需要预测噪声、计算复杂的加权函数）更简洁，比归一化流的损失（需要雅可比行列式计算）更高效。更棒的是，CFM在推理时只需要少数几步迭代（甚至单步）就能生成高质量的样本——因为学习到的向量场直接指向数据分布的"最短路径"。</p>
 
+<section class="demo" aria-labelledby="demo-fm-h">
+    <h3 id="demo-fm-h">动手试：直线路径上的位置与速度</h3>
+    <p>条件流匹配把噪声 x₀ 与数据 x₁ 连成一条直线，路径上的点写作 x<sub>t</sub> = (1−t)x₀ + t·x₁。在下面的 1D 教学例子里 x₀ = 1.5、x₁ = 8.0，拖动时间 t 看插值点如何移动。</p>
+    <div class="demo-controls">
+        <label for="demo-fm-t">时间 t <span class="demo-output" id="demo-fm-t-out">0.50</span>
+            <input type="range" id="demo-fm-t" min="0" max="1" step="0.01" value="0.5">
+        </label>
+        <button type="button" class="demo-btn" id="demo-fm-reset">查看 t = 1（到达数据）</button>
+    </div>
+    <div class="demo-stage">
+        <svg viewBox="0 0 760 120" role="img" aria-labelledby="demo-fm-svg-t">
+            <title id="demo-fm-svg-t">直线概率路径上的插值点随时间移动</title>
+            <defs><marker id="demo-fm-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#ea580c"/></marker></defs>
+            <line x1="60" y1="60" x2="700" y2="60" stroke="#cbd5e1" stroke-width="2"/>
+            <line x1="60" y1="34" x2="700" y2="34" stroke="#ea580c" stroke-width="2" marker-end="url(#demo-fm-arrow)"/>
+            <text x="380" y="24" font-size="12" text-anchor="middle" fill="#9a3412">速度 v = x₁ − x₀（沿路径恒定）</text>
+            <circle cx="60" cy="60" r="7" fill="#94a3b8"/><text x="60" y="92" font-size="12" text-anchor="middle" fill="#64748b">x₀ 噪声</text>
+            <circle cx="700" cy="60" r="7" fill="#16a34a"/><text x="700" y="92" font-size="12" text-anchor="middle" fill="#166534">x₁ 数据</text>
+            <circle id="demo-fm-point" cx="380" cy="60" r="9" fill="#7c3aed" stroke="#fff" stroke-width="2"/>
+        </svg>
+    </div>
+    <p class="demo-status" id="demo-fm-status" role="status" aria-live="polite">t = 0.50 → x_t = 4.75，速度 v = 6.50（恒定）</p>
+    <noscript><p class="demo-fallback">未启用 JavaScript 时：沿直线 x<sub>t</sub> = (1−t)x₀ + t·x₁，且训练目标速度 v = x₁ − x₀ 沿路径不变；本例 x₀ = 1.5、x₁ = 8.0 时 v = 6.5。</p></noscript>
+</section>
+
         <div class="tip">
             <strong>技术要点：</strong>CFM的关键理论贡献在于——全局向量场v(x,t)等于所有条件向量场在给定数据点下的期望。所以，虽然我们训练时只用简单的直线路径条件向量场，但学到的全局向量场同时考虑了所有数据点的路径，最终生成的分布与目标数据分布匹配。这个"全局=期望条件"的等价性，是支撑整个流匹配框架的基石。
         </div>
@@ -342,5 +367,26 @@ class F5TTS:
     </main>
 </div>
 </div>
+<script>
+(function () {
+    var sp = document.getElementById('demo-fm-t');
+    if (!sp) return;
+    var point = document.getElementById('demo-fm-point');
+    var out = document.getElementById('demo-fm-t-out');
+    var st = document.getElementById('demo-fm-status');
+    var reset = document.getElementById('demo-fm-reset');
+    var A = 1.5, B = 8.0;
+    function render() {
+        var t = parseFloat(sp.value);
+        var xt = (1 - t) * A + t * B;
+        point.setAttribute('cx', 60 + (xt / 10) * 640);
+        out.textContent = t.toFixed(2);
+        st.textContent = 't = ' + t.toFixed(2) + ' \u2192 x_t = ' + xt.toFixed(2) + '\uff0c\u901f\u5ea6 v = ' + (B - A).toFixed(2) + '\uff08\u6052\u5b9a\uff09';
+    }
+    sp.addEventListener('input', render);
+    if (reset) reset.addEventListener('click', function () { sp.value = 1; render(); });
+    render();
+})();
+</script>
 </body>
 </html>
