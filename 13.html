@@ -144,6 +144,34 @@
 #   - InvConv: 可逆1x1卷积，打乱通道间的相关性
 #   - AffineCoupling: 耦合层，一半通道决定另一半的仿射变换参数</code></pre>
 
+<section class="demo" aria-labelledby="demo-flow-h">
+    <h3 id="demo-flow-h">动手试：仿射耦合为什么总能反解</h3>
+    <p>仿射耦合的一支做恒等映射，另一支做缩放平移：y = exp(s)·z + t。给定输出 y 和同样由输入决定的 s、t，就能精确反解回 z = (y − t) / exp(s)。下面 t 固定为 0.5，拖动 z 与尺度 s，观察 marker 与反解结果。</p>
+    <div class="demo-controls">
+        <label for="demo-flow-z">输入 z <span class="demo-output" id="demo-flow-z-out">1.00</span>
+            <input type="range" id="demo-flow-z" min="-2" max="2" step="0.1" value="1">
+        </label>
+        <label for="demo-flow-s">尺度 s <span class="demo-output" id="demo-flow-s-out">0.40</span>
+            <input type="range" id="demo-flow-s" min="-1" max="1" step="0.1" value="0.4">
+        </label>
+        <button type="button" class="demo-btn" id="demo-flow-reset">重置示例</button>
+    </div>
+    <div class="demo-stage">
+        <svg viewBox="0 0 760 120" role="img" aria-labelledby="demo-flow-svg-t">
+            <title id="demo-flow-svg-t">仿射耦合正向映射与反向恢复</title>
+            <line x1="60" y1="70" x2="700" y2="70" stroke="#cbd5e1" stroke-width="2"/>
+            <line x1="380" y1="60" x2="380" y2="80" stroke="#94a3b8" stroke-width="2"/>
+            <text x="380" y="100" font-size="12" text-anchor="middle" fill="#94a3b8">0</text>
+            <circle id="demo-flow-zm" cx="420" cy="70" r="8" fill="#7c3aed"/>
+            <text id="demo-flow-zl" x="420" y="50" font-size="12" text-anchor="middle" fill="#4c1d95">z</text>
+            <circle id="demo-flow-ym" cx="460" cy="70" r="8" fill="#ea580c"/>
+            <text id="demo-flow-yl" x="460" y="50" font-size="12" text-anchor="middle" fill="#9a3412">y</text>
+        </svg>
+    </div>
+    <p class="demo-status" id="demo-flow-status" role="status" aria-live="polite">z = 1.00，s = 0.40 → y = exp(s)·z + t = 1.99；反解 z = (y − t)/exp(s) = 1.00 ✓</p>
+    <noscript><p class="demo-fallback">未启用 JavaScript 时：y = exp(s)·z + t，反解 z = (y − t)/exp(s)；因 exp(s) 恒为正，反解总是唯一存在，这正是仿射耦合可逆的原因。</p></noscript>
+</section>
+
         <p>Glow-TTS在LJSpeech数据集上取得了MOS 4.11的成绩。虽然略低于VITS的4.4+，但它的生成是完全并行的——正向和反向计算都可以通过一次前向传播完成。而且由于流的可逆性，训练和推理使用了完全相同的网络结构，没有VITS那样的训练-推理不对称性。</p>
 
         <div class="tip">
@@ -272,5 +300,33 @@
     </main>
 </div>
 </div>
+<script>
+(function () {
+    var zs = document.getElementById('demo-flow-z');
+    if (!zs) return;
+    var ss = document.getElementById('demo-flow-s');
+    var zOut = document.getElementById('demo-flow-z-out'), sOut = document.getElementById('demo-flow-s-out');
+    var st = document.getElementById('demo-flow-status');
+    var reset = document.getElementById('demo-flow-reset');
+    var T = 0.5;
+    function mark(mid, lid, v) {
+        var px = 380 + v / 8 * 320;
+        document.getElementById(mid).setAttribute('cx', px);
+        document.getElementById(lid).setAttribute('x', px);
+    }
+    function render() {
+        var z = parseFloat(zs.value), s = parseFloat(ss.value);
+        var es = Math.exp(s), y = es * z + T, back = (y - T) / es;
+        mark('demo-flow-zm', 'demo-flow-zl', z);
+        mark('demo-flow-ym', 'demo-flow-yl', y);
+        zOut.textContent = z.toFixed(2); sOut.textContent = s.toFixed(2);
+        st.textContent = 'z = ' + z.toFixed(2) + '\uff0cs = ' + s.toFixed(2) + ' \u2192 y = exp(s)\u00b7z + t = ' + y.toFixed(2) + '\uff1b\u53cd\u89e3 z = ' + back.toFixed(2) + ' \u2713';
+    }
+    zs.addEventListener('input', render);
+    ss.addEventListener('input', render);
+    if (reset) reset.addEventListener('click', function () { zs.value = 1; ss.value = 0.4; render(); });
+    render();
+})();
+</script>
 </body>
 </html>
