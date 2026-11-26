@@ -154,7 +154,7 @@
         <label for="demo-flow-s">尺度 s <span class="demo-output" id="demo-flow-s-out">0.40</span>
             <input type="range" id="demo-flow-s" min="-1" max="1" step="0.1" value="0.4">
         </label>
-        <button type="button" class="demo-btn" id="demo-flow-reset">重置示例</button>
+        <button type="button" class="demo-btn" id="demo-flow-reset">查看 s = 0（退化为平移）</button>
     </div>
     <div class="demo-stage">
         <svg viewBox="0 0 760 120" role="img" aria-labelledby="demo-flow-svg-t">
@@ -324,7 +324,7 @@
     }
     zs.addEventListener('input', render);
     ss.addEventListener('input', render);
-    if (reset) reset.addEventListener('click', function () { zs.value = 1; ss.value = 0.4; render(); });
+    if (reset) reset.addEventListener('click', function () { ss.value = 0; render(); });
     render();
 })();
 </script>
