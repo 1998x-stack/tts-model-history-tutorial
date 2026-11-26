@@ -187,6 +187,29 @@ print(f"95% CI: [{result['ci_95'][0]}, {result['ci_95'][1]}]")
 
         <p>注意到置信区间了吗？即使有30个听评者，95%置信区间也跨度接近0.5分。这意味着如果一个模型得了4.0分、另一个得了4.3分，它们之间可能根本没有统计显著的差异。</p>
 
+<section class="demo" aria-labelledby="demo-mos-h">
+    <h3 id="demo-mos-h">动手试：听评人数如何收紧置信区间</h3>
+    <p>沿用上面的例子：每位听评者的打分标准差 σ = 0.64 分、样本均值 4.00。MOS 的 95% 置信区间半宽约为 1.96 × σ / √n。拖动听评人数 n，看区间如何随人数增多而收窄——这正是负责任的论文必须报告置信区间的原因。</p>
+    <div class="demo-controls">
+        <label for="demo-mos-n">听评人数 n <span class="demo-output" id="demo-mos-n-out">20</span>
+            <input type="range" id="demo-mos-n" min="5" max="200" step="5" value="20">
+        </label>
+        <button type="button" class="demo-btn" id="demo-mos-reset">查看 n = 100</button>
+    </div>
+    <div class="demo-stage">
+        <svg viewBox="0 0 760 130" role="img" aria-labelledby="demo-mos-svg-t">
+            <title id="demo-mos-svg-t">MOS 置信区间随听评人数收窄</title>
+            <line x1="60" y1="70" x2="700" y2="70" stroke="#cbd5e1" stroke-width="2"/>
+            <line id="demo-mos-bar" x1="290" y1="55" x2="470" y2="55" stroke="#7c3aed" stroke-width="10" stroke-linecap="round"/>
+            <line x1="380" y1="38" x2="380" y2="102" stroke="#4c1d95" stroke-width="2" stroke-dasharray="4 4"/>
+            <text x="380" y="120" font-size="12" text-anchor="middle" fill="#4c1d95">MOS 均值 = 4.00</text>
+            <text x="60" y="40" font-size="12" fill="#64748b">3.0</text><text x="700" y="40" font-size="12" text-anchor="end" fill="#64748b">5.0</text>
+        </svg>
+    </div>
+    <p class="demo-status" id="demo-mos-status" role="status" aria-live="polite">n = 20 → 95% CI = [4.00 ± 0.28]，即 [3.72, 4.28]</p>
+    <noscript><p class="demo-fallback">未启用 JavaScript 时：95% CI 半宽 = 1.96σ/√n，σ = 0.64；n=20 时半宽 ≈ 0.28。</p></noscript>
+</section>
+
         <h2>CMOS与AB测试</h2>
 
         <p>MOS虽然经典，但有一个严重的缺陷：不同评测之间的分数不可比。你今天在实验室里测的MOS 4.2，和上周测的MOS 4.0，差的0.2分到底是因为模型变好了、评测人群变了、还是测试文本不同了？你根本说不清楚。</p>
@@ -421,5 +444,27 @@ def secs(reference_embs, synthetic_embs):
     </main>
 </div>
 </div>
+<script>
+(function () {
+    var sp = document.getElementById('demo-mos-n');
+    if (!sp) return;
+    var bar = document.getElementById('demo-mos-bar');
+    var out = document.getElementById('demo-mos-n-out');
+    var st = document.getElementById('demo-mos-status');
+    var reset = document.getElementById('demo-mos-reset');
+    var SIG = 0.64, MEAN = 4.0, Z = 1.96, PX = 320;
+    function render() {
+        var n = parseInt(sp.value, 10);
+        var h = Z * SIG / Math.sqrt(n);
+        var half = h * PX;
+        bar.setAttribute('x1', 380 - half); bar.setAttribute('x2', 380 + half);
+        out.textContent = n;
+        st.textContent = 'n = ' + n + ' \u2192 95% CI = [4.00 \u00b1 ' + h.toFixed(2) + ']\uff0c\u5373 [' + (MEAN - h).toFixed(2) + ', ' + (MEAN + h).toFixed(2) + ']';
+    }
+    sp.addEventListener('input', render);
+    if (reset) reset.addEventListener('click', function () { sp.value = 100; render(); });
+    render();
+})();
+</script>
 </body>
 </html>
