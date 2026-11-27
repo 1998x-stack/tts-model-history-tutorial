@@ -284,6 +284,42 @@ def measure_rtf(model, text, sample_rate=24000):
 
         <p>这里要特别注意一个常见的误解：RTF < 1并不意味着系统就是"实时"的。因为在真实的流式场景中，还有网络传输时间、前端处理时间、音频缓冲时间等额外开销。一个保守的工业界标准是：<strong>RTF小于0.3才能保证流畅的实时交互体验</strong>。对于特别敏感的场景（如实时翻译），RTF要求甚至低于0.1。</p>
 
+        <section class="demo" aria-labelledby="demo-rtf-h">
+            <h3 id="demo-rtf-h">动手试：RTF 计算器</h3>
+            <p>选择一种系统的典型 RTF（取自上方代码块列出的典型值），再拖动音频时长，看看合成用时与实时性判定如何变化。<strong>RTF = 合成用时 / 音频时长</strong>：横轴为对数刻度的 RTF，虚线分别标出 0.3（流畅实时）与 1.0（实时线）。</p>
+            <div class="demo-controls" role="group" aria-label="选择系统">
+                <button type="button" class="demo-btn" data-rtf="0.03" aria-pressed="true">FastSpeech2+HiFi-GAN</button>
+                <button type="button" class="demo-btn" data-rtf="0.05" aria-pressed="false">VITS</button>
+                <button type="button" class="demo-btn" data-rtf="0.2" aria-pressed="false">Tacotron2+WaveGlow</button>
+                <button type="button" class="demo-btn" data-rtf="75" aria-pressed="false">WaveNet（原始自回归）</button>
+            </div>
+            <div class="demo-controls">
+                <label for="demo-rtf-dur">音频时长（秒）<span class="demo-output" id="demo-rtf-dur-out">10</span>
+                    <input type="range" id="demo-rtf-dur" min="1" max="30" step="1" value="10">
+                </label>
+            </div>
+            <div class="demo-stage">
+                <svg viewBox="0 0 760 130" role="img" aria-labelledby="demo-rtf-svg-t">
+                    <title id="demo-rtf-svg-t">典型系统 RTF 在对数刻度横轴上的位置与实时性判定</title>
+                    <rect width="760" height="130" rx="16" fill="#ffffff"/>
+                    <rect x="80" y="30" width="222" height="40" fill="#dcfce7"/>
+                    <rect x="302" y="30" width="78" height="40" fill="#fef3c7"/>
+                    <rect x="380" y="30" width="300" height="40" fill="#fee2e2"/>
+                    <line x1="302" y1="26" x2="302" y2="76" stroke="#16a34a" stroke-dasharray="3 3"/>
+                    <line x1="380" y1="26" x2="380" y2="76" stroke="#dc2626" stroke-dasharray="3 3"/>
+                    <text x="302" y="20" font-size="10" text-anchor="middle" fill="#166534">0.3</text>
+                    <text x="380" y="20" font-size="10" text-anchor="middle" fill="#991b1b">1.0 实时线</text>
+                    <line x1="80" y1="90" x2="680" y2="90" stroke="#cbd5e1" stroke-width="2"/>
+                    <g font-size="10" fill="#64748b" text-anchor="middle">
+                        <text x="80" y="106">0.01</text><text x="230" y="106">0.1</text><text x="380" y="106">1</text><text x="530" y="106">10</text><text x="680" y="106">100</text>
+                    </g>
+                    <circle id="demo-rtf-marker" cx="152" cy="50" r="8" fill="#16a34a" stroke="#ffffff" stroke-width="2"/>
+                </svg>
+            </div>
+            <p class="demo-status" id="demo-rtf-status" role="status" aria-live="polite">FastSpeech2+HiFi-GAN · RTF=0.03 · 10 s 音频 → 合成约 0.30 s · 流畅实时</p>
+            <noscript><p class="demo-fallback">未启用 JavaScript 时：RTF 越小越快，工业界通常要求 RTF &lt; 0.3 才能保证流畅的实时交互。</p></noscript>
+        </section>
+
         <p>下面是对比几种主流优化技术的加速效果：</p>
 
         <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动" style="overflow-x:auto">
@@ -364,5 +400,30 @@ def measure_rtf(model, text, sample_rate=24000):
     </main>
 </div>
 </div>
+<script>
+(function(){
+  var btns=[].slice.call(document.querySelectorAll('.demo-btn[data-rtf]'));
+  var dur=document.getElementById('demo-rtf-dur'), durOut=document.getElementById('demo-rtf-dur-out');
+  var marker=document.getElementById('demo-rtf-marker'), status=document.getElementById('demo-rtf-status');
+  var active=btns[0];
+  function xOf(r){ return 80+(Math.log10(r)+2)/4*600; }
+  function render(){
+    var rtf=parseFloat(active.getAttribute('data-rtf')), d=parseInt(dur.value,10);
+    durOut.textContent=d; var t=rtf*d;
+    marker.setAttribute('cx', xOf(rtf).toFixed(1));
+    var color = rtf<0.3 ? '#16a34a' : (rtf<1 ? '#d97706' : '#dc2626');
+    marker.setAttribute('fill', color);
+    var judge = rtf<0.3 ? '流畅实时（<0.3）' : (rtf<1 ? '勉强实时（0.3–1）' : '慢于实时（>1）');
+    status.textContent=active.textContent.trim()+' · RTF='+rtf+' · '+d+' s 音频 → 合成约 '+(t>=100?t.toFixed(0):t.toFixed(2))+' s · '+judge;
+  }
+  btns.forEach(function(b){
+    b.addEventListener('click',function(){
+      btns.forEach(function(x){ x.setAttribute('aria-pressed','false'); });
+      b.setAttribute('aria-pressed','true'); active=b; render();
+    });
+  });
+  dur.addEventListener('input',render); render();
+})();
+</script>
 </body>
 </html>
