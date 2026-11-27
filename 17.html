@@ -215,6 +215,34 @@ def cosine_similarity(emb1, emb2):
             <strong>调参经验：</strong>如果你第一次实现多说话人TTS，建议从"拼接嵌入到编码器输入"开始。如果发现不同说话人之间的音色差异不够明显，再升级到"逐层加法"。如果仍然不够，再考虑FiLM。不要一开始就上最复杂的方法——你很可能在调试训练稳定性上浪费大量时间。
         </div>
 
+        <section class="demo" aria-labelledby="demo-spk-h">
+            <h3 id="demo-spk-h">动手试：插值两个说话人嵌入</h3>
+            <p>把两个说话人的嵌入向量线性插值 e = (1−α)·e<sub>A</sub> + α·e<sub>B</sub>，可以得到介于两者之间的音色——这是音色插值/变声的常用手法。拖动 α 看插值点在嵌入空间中的位置（二维投影为<strong>教学示意</strong>）。注意：插值点不一定对应一个真实说话人，只保证在嵌入空间中连续过渡。</p>
+            <div class="demo-controls">
+                <label for="demo-spk-a">插值系数 α <span class="demo-output" id="demo-spk-a-out">0.50</span>
+                    <input type="range" id="demo-spk-a" min="0" max="1" step="0.05" value="0.5">
+                </label>
+                <button type="button" class="demo-btn" id="demo-spk-b">切到说话人 B (α=1)</button>
+            </div>
+            <div class="demo-stage">
+                <svg viewBox="0 0 760 260" role="img" aria-labelledby="demo-spk-svg-t">
+                    <title id="demo-spk-svg-t">说话人嵌入空间中的线性插值点</title>
+                    <rect width="760" height="260" rx="16" fill="#ffffff"/>
+                    <text x="380" y="26" text-anchor="middle" font-size="12" fill="#475569">说话人嵌入空间（二维投影，教学示意）</text>
+                    <g fill="#cbd5e1">
+                        <circle cx="140" cy="90" r="6"/><circle cx="300" cy="210" r="6"/><circle cx="430" cy="150" r="6"/>
+                        <circle cx="620" cy="180" r="6"/><circle cx="500" cy="60" r="6"/><circle cx="360" cy="70" r="6"/>
+                    </g>
+                    <line x1="200" y1="170" x2="560" y2="80" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5"/>
+                    <circle cx="200" cy="170" r="9" fill="#2563eb"/><text x="200" y="196" font-size="13" text-anchor="middle" fill="#1e40af">说话人 A</text>
+                    <circle cx="560" cy="80" r="9" fill="#ea580c"/><text x="560" y="66" font-size="13" text-anchor="middle" fill="#9a3412">说话人 B</text>
+                    <circle id="demo-spk-pt" cx="380" cy="125" r="10" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/>
+                </svg>
+            </div>
+            <p class="demo-status" id="demo-spk-status" role="status" aria-live="polite">α=0.50 → e = 0.50·e_A + 0.50·e_B</p>
+            <noscript><p class="demo-fallback">未启用 JavaScript 时：说话人嵌入可以线性插值，α 从 0 变到 1 时音色从他的声音连续过渡到另一个人的声音。</p></noscript>
+        </section>
+
         <h2>GST：全局风格标记</h2>
 
         <p>说话人嵌入只能控制"音色"这一个维度。但TTS模型生成的语音还有<strong>韵律（Prosody）</strong>这个维度——语速快慢、音调高低、停顿长短。同一个说话人可以用不同的风格说出同一句话（如朗读风格vs. 聊天风格vs. 愤怒风格）。</p>
@@ -281,5 +309,21 @@ def cosine_similarity(emb1, emb2):
     </main>
 </div>
 </div>
+<script>
+(function(){
+  var s=document.getElementById('demo-spk-a'), out=document.getElementById('demo-spk-a-out');
+  var pt=document.getElementById('demo-spk-pt'), status=document.getElementById('demo-spk-status');
+  var btn=document.getElementById('demo-spk-b'), A=[200,170], B=[560,80];
+  function render(){
+    var a=parseFloat(s.value); out.textContent=a.toFixed(2);
+    var x=A[0]+a*(B[0]-A[0]), y=A[1]+a*(B[1]-A[1]);
+    pt.setAttribute('cx',x.toFixed(1)); pt.setAttribute('cy',y.toFixed(1));
+    status.textContent='α='+a.toFixed(2)+' → e = '+(1-a).toFixed(2)+'·e_A + '+a.toFixed(2)+'·e_B（线性插值，投影为示意）';
+  }
+  s.addEventListener('input',render);
+  btn.addEventListener('click',function(){ s.value=1; render(); });
+  render();
+})();
+</script>
 </body>
 </html>
