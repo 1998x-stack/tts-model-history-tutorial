@@ -174,6 +174,28 @@ def text_to_ipa_sequence(text, language):
             <strong>工程实践：</strong>在工业级多语言TTS系统中，最常用的做法不是纯IPA方案，而是"混合音素集"——把各语言的音素集完全合并，去掉重复项，保留差异项。这样既覆盖了所有语言的发音，又避免了IPA到实际发音之间的偏差。比如，Xiǎo Yí（晓译）等中英混合TTS系统就使用了合并后的中英混合音素集。
         </div>
 
+        <section class="demo" aria-labelledby="demo-ipa-h">
+            <h3 id="demo-ipa-h">动手试：多语言音素集有多少是共享的？</h3>
+            <p>用统一 IPA 表示多语言时，各语言的音素集会大量重叠。下面用四段示例（取自上方代码块）里的音素做一个简化清单：选一门语言看它用到哪些符号，或点“全部”看共享情况。这是<strong>教学示意</strong>，只保留部分代表音素，非完整音素表。</p>
+            <div class="demo-controls" role="group" aria-label="选择语言">
+                <button type="button" class="demo-btn" data-lang="zh" aria-pressed="false">中文</button>
+                <button type="button" class="demo-btn" data-lang="en" aria-pressed="false">英语</button>
+                <button type="button" class="demo-btn" data-lang="ja" aria-pressed="false">日语</button>
+                <button type="button" class="demo-btn" data-lang="fr" aria-pressed="false">法语</button>
+                <button type="button" class="demo-btn" data-lang="all" aria-pressed="true">全部</button>
+            </div>
+            <div class="demo-stage">
+                <svg viewBox="0 0 760 230" role="img" aria-labelledby="demo-ipa-svg-t">
+                    <title id="demo-ipa-svg-t">多语言 IPA 音素集的共享与差异</title>
+                    <rect width="760" height="230" rx="16" fill="#ffffff"/>
+                    <text x="380" y="28" text-anchor="middle" font-size="12" fill="#475569">紫框 = 被多语言共享的音素（教学示意，非完整音素表）</text>
+                    <g id="demo-ipa-chips"></g>
+                </svg>
+            </div>
+            <p class="demo-status" id="demo-ipa-status" role="status" aria-live="polite">全部：12 个符号，其中 10 个被多语言共享</p>
+            <noscript><p class="demo-fallback">未启用 JavaScript 时：把各语言文本都转成统一的 IPA 序列后，模型能用一套共享符号表示多种语言，大量音素随之复用。</p></noscript>
+        </section>
+
         <h2>XTTS与YourTTS</h2>
 
         <p><strong>XTTS</strong>（Coqui AI，2023）和<strong>YourTTS</strong>（2022）是跨语言TTS领域的两个里程碑式开源工作。</p>
@@ -336,5 +358,47 @@ def text_to_ipa_sequence(text, language):
     </main>
 </div>
 </div>
+<script>
+(function(){
+  var ns='http://www.w3.org/2000/svg';
+  var data=[
+    ['n',['zh','ja']],['i',['zh','ja']],['a',['zh','ja']],['w',['en','ja']],
+    ['d',['en','fr']],['l',['en','fr']],['o',['en','ja']],['ɛ',['zh','en']],
+    ['ʊ',['zh','en']],['tɕ',['zh','ja']],['x',['zh']],['ʁ',['fr']]
+  ];
+  var lang={zh:'中文',en:'英语',ja:'日语',fr:'法语'}, sel='all';
+  var g=document.getElementById('demo-ipa-chips'), status=document.getElementById('demo-ipa-status');
+  var cells=data.map(function(d,i){
+    var x=60+(i%4)*160, y=50+((i-i%4)/4)*56;
+    var r=document.createElementNS(ns,'rect');
+    r.setAttribute('x',x); r.setAttribute('y',y); r.setAttribute('width',140); r.setAttribute('height',44); r.setAttribute('rx',10); r.setAttribute('stroke-width',2);
+    var t=document.createElementNS(ns,'text');
+    t.setAttribute('x',x+70); t.setAttribute('y',y+29); t.setAttribute('text-anchor','middle'); t.setAttribute('font-size','20'); t.textContent=d[0];
+    g.appendChild(r); g.appendChild(t); return {r:r,t:t,s:d[0],ls:d[1]};
+  });
+  function render(){
+    var used=0, shared=0, sharedAll=0;
+    cells.forEach(function(c){
+      var on=(sel==='all')||c.ls.indexOf(sel)>=0, sh=c.ls.length>=2;
+      if(sh) sharedAll++;
+      if(on){ used++; if(sh) shared++; }
+      c.r.setAttribute('fill', on&&sh ? '#ddd6fe' : (on?'#f1f5f9':'#f8fafc'));
+      c.r.setAttribute('stroke', sh ? '#7c3aed' : '#cbd5e1');
+      c.r.setAttribute('opacity', on?1:0.3); c.t.setAttribute('opacity', on?1:0.3);
+    });
+    status.textContent = (sel==='all')
+      ? '全部：'+cells.length+' 个符号，其中 '+sharedAll+' 个被多语言共享'
+      : lang[sel]+'：使用 '+used+' 个符号，其中 '+shared+' 个与其他语言共享';
+  }
+  var btns=[].slice.call(document.querySelectorAll('.demo-btn[data-lang]'));
+  btns.forEach(function(b){
+    b.addEventListener('click',function(){
+      btns.forEach(function(x){ x.setAttribute('aria-pressed','false'); });
+      b.setAttribute('aria-pressed','true'); sel=b.getAttribute('data-lang'); render();
+    });
+  });
+  render();
+})();
+</script>
 </body>
 </html>
