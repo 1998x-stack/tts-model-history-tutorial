@@ -155,6 +155,31 @@ def mas(text_repr, z):
             <strong>类比：</strong>确定性时长预测器相当于一个演员每次都用完全相同的节奏念台词——即使非常标准，但听起来"不像真人"。随机时长预测器则像一个有经验的演员，每次演出都略有不同的节奏变化——这才是"自然"的感觉。
         </div>
 
+        <section class="demo" aria-labelledby="demo-dur-h">
+            <h3 id="demo-dur-h">动手试：随机时长预测如何让韵律“不千篇一律”</h3>
+            <p>VITS 的随机时长预测器把每个音素的时长建模成<strong>条件分布</strong>而非单一均值。下面用一个 5 音素的教学例子（基础时长 4/3/3/2/4 帧）：拖动 σ 调节随机性，σ=0 时退化为确定性预测（每次一样）；再点“重新采样”看 σ>0 时时长如何变化。图示为<strong>教学示意</strong>，分布为构造值，非模型实测输出。</p>
+            <div class="demo-controls">
+                <label for="demo-dur-s">随机度 σ <span class="demo-output" id="demo-dur-s-out">0.25</span>
+                    <input type="range" id="demo-dur-s" min="0" max="0.6" step="0.05" value="0.25">
+                </label>
+                <button type="button" class="demo-btn" id="demo-dur-roll">重新采样</button>
+            </div>
+            <div class="demo-stage">
+                <svg viewBox="0 0 760 220" role="img" aria-labelledby="demo-dur-svg-t">
+                    <title id="demo-dur-svg-t">各音素采样时长的柱状示意图</title>
+                    <rect width="760" height="220" rx="16" fill="#ffffff"/>
+                    <line x1="60" y1="170" x2="700" y2="170" stroke="#cbd5e1" stroke-width="2"/>
+                    <text x="380" y="26" text-anchor="middle" font-size="12" fill="#475569">每个音素采样得到的时长（帧，越高越长；教学示意）</text>
+                    <g id="demo-dur-bars"></g>
+                    <g font-size="15" text-anchor="middle" fill="#1e1b4b">
+                        <text x="130" y="194">今</text><text x="250" y="194">天</text><text x="370" y="194">下</text><text x="490" y="194">雨</text><text x="610" y="194">了</text>
+                    </g>
+                </svg>
+            </div>
+            <p class="demo-status" id="demo-dur-status" role="status" aria-live="polite">σ=0.25 · 时长 [4, 3, 3, 2, 4] 帧 → 共 16 帧</p>
+            <noscript><p class="demo-fallback">未启用 JavaScript 时：随机时长预测器从时长分布中采样，同一文本多次合成的时长模式会略有不同，从而带来更自然的韵律变化。</p></noscript>
+        </section>
+
         <h2>对抗训练与多任务损失</h2>
 
         <p>VITS的训练目标非常精细，由四部分损失组成：</p>
@@ -290,5 +315,29 @@ L_total = L_recon + λ_kl * L_kl + λ_adv * L_adv + λ_fm * L_fm</code></pre>
     </main>
 </div>
 </div>
+<script>
+(function(){
+  var base=[4,3,3,2,4], seed=0;
+  var slider=document.getElementById('demo-dur-s'), out=document.getElementById('demo-dur-s-out');
+  var status=document.getElementById('demo-dur-status'), btn=document.getElementById('demo-dur-roll');
+  var bars=document.getElementById('demo-dur-bars');
+  var rects=base.map(function(_,i){
+    var r=document.createElementNS('http://www.w3.org/2000/svg','rect');
+    r.setAttribute('x',90+i*120); r.setAttribute('width',80); r.setAttribute('rx',5);
+    r.setAttribute('fill','#7c3aed'); bars.appendChild(r); return r;
+  });
+  function noise(sd,i){ var x=Math.sin((sd+1)*12.9898+i*78.233)*43758.5453; return (x-Math.floor(x))*2-1; }
+  function render(){
+    var s=parseFloat(slider.value), total=0;
+    var d=base.map(function(b,i){ return Math.max(1,Math.round(b*(1+s*noise(seed,i)))); });
+    d.forEach(function(v,i){ total+=v; var h=Math.round(v/7*120); rects[i].setAttribute('y',170-h); rects[i].setAttribute('height',h); });
+    out.textContent=s.toFixed(2);
+    status.textContent='σ='+s.toFixed(2)+' · 时长 ['+d.join(', ')+'] 帧 → 共 '+total+' 帧（教学示意，构造分布）';
+  }
+  slider.addEventListener('input',render);
+  btn.addEventListener('click',function(){ seed++; render(); });
+  render();
+})();
+</script>
 </body>
 </html>
