@@ -140,6 +140,30 @@ class RVQ:
 
         <p>这种离散表示的最妙之处在于：它把连续、难以建模的音频信号，变成了LLM熟悉的离散Token序列。一旦语音变成了"语言"，我们就可以用语言建模的方式来做TTS了。</p>
 
+        <section class="demo" aria-labelledby="demo-rvq-h">
+            <h3 id="demo-rvq-h">动手试：RVQ 逐层“补细节”</h3>
+            <p>RVQ 用多层量化逐步逼近原始向量：第 1 层捕获粗粒度内容，后续层量化残差、补充细节。下面把“目标信号”画成一串由粗到细的正弦分量之和，拖动层数 k 看看前 k 层重建的波形（紫）如何逼近目标（灰）。这是<strong>教学示意</strong>：分量与振幅为构造值，非 EnCodec 实测结果。</p>
+            <div class="demo-controls">
+                <label for="demo-rvq-k">量化层数 k <span class="demo-output" id="demo-rvq-k-out">3</span>
+                    <input type="range" id="demo-rvq-k" min="1" max="8" step="1" value="3">
+                </label>
+                <button type="button" class="demo-btn" id="demo-rvq-max">用满 8 层</button>
+            </div>
+            <div class="demo-stage">
+                <svg viewBox="0 0 760 240" role="img" aria-labelledby="demo-rvq-svg-t">
+                    <title id="demo-rvq-svg-t">RVQ 前 k 层重建波形逐步逼近目标波形</title>
+                    <rect width="760" height="240" rx="16" fill="#ffffff"/>
+                    <line x1="60" y1="120" x2="700" y2="120" stroke="#e2e8f0" stroke-width="1.5"/>
+                    <text x="380" y="26" text-anchor="middle" font-size="12" fill="#475569">灰 = 目标（粗+细分量之和），紫 = 前 k 层重建（教学示意）</text>
+                    <path id="demo-rvq-target" fill="none" stroke="#cbd5e1" stroke-width="2" d=""/>
+                    <path id="demo-rvq-recon" fill="none" stroke="#7c3aed" stroke-width="2.5" d=""/>
+                    <text x="380" y="230" text-anchor="middle" font-size="11" fill="#94a3b8">启用 JavaScript 可交互查看逐层重建</text>
+                </svg>
+            </div>
+            <p class="demo-status" id="demo-rvq-status" role="status" aria-live="polite">k=3 · 约 450 token/秒 · 重建误差 RMS ≈ 5.7 px</p>
+            <noscript><p class="demo-fallback">未启用 JavaScript 时：RVQ 从第 1 层到第 8 层逐层量化残差，层数越多、细节越完整（每秒约 150 时间步 × 层数的 token 预算）。</p></noscript>
+        </section>
+
         <h2>VALL-E：把TTS变成语言模型任务</h2>
 
         <p>VALL-E的核心思路令人拍案叫绝——它把TTS看作一个<strong>条件语言模型</strong>问题。给定一段文本和一段参考音频，模型要预测目标音频的离散Token序列。</p>
@@ -348,5 +372,25 @@ class VALL_E:
     </main>
 </div>
 </div>
+<script>
+(function(){
+  var s=document.getElementById('demo-rvq-k'), out=document.getElementById('demo-rvq-k-out');
+  var status=document.getElementById('demo-rvq-status'), btn=document.getElementById('demo-rvq-max');
+  var target=document.getElementById('demo-rvq-target'), recon=document.getElementById('demo-rvq-recon');
+  var N=8, A=30, R=0.6;
+  function val(t,k){ var v=0; for(var i=1;i<=k;i++){ v+=A*Math.pow(R,i-1)*Math.sin(2*Math.PI*i*t); } return v; }
+  function d(k){ var pts=''; for(var j=0;j<=200;j++){ var t=j/200, x=60+t*640, y=120-val(t,k); pts+=(j?' L':'M')+x.toFixed(1)+' '+y.toFixed(1); } return pts; }
+  function render(){
+    var k=parseInt(s.value,10), err=0, j, t;
+    for(j=0;j<=200;j++){ t=j/200; var e=val(t,N)-val(t,k); err+=e*e; }
+    err=Math.sqrt(err/201);
+    out.textContent=k; target.setAttribute('d',d(N)); recon.setAttribute('d',d(k));
+    status.textContent='k='+k+' · 约 '+(150*k)+' token/秒 · 重建误差 RMS ≈ '+err.toFixed(1)+' px（教学示意）';
+  }
+  s.addEventListener('input',render);
+  btn.addEventListener('click',function(){ s.value=8; render(); });
+  render();
+})();
+</script>
 </body>
 </html>
