@@ -211,6 +211,41 @@ class EmotionalTTS(nn.Module):
         </table>
 </div>
 
+        <section class="demo" aria-labelledby="demo-emo-h">
+            <h3 id="demo-emo-h">动手试：解耦调节情感维度</h3>
+            <p>把情感拆成可独立调节的维度后，就能像调均衡器一样控制表达。下面用最常用的两维：<strong>效价</strong>（愉快↔不愉快）与<strong>唤醒</strong>（激动↔平静），拖动滑块或点预置看情感点在平面上的位置。坐标为<strong>教学示意</strong>，不代表某个模型的真实情感空间。</p>
+            <div class="demo-controls" role="group" aria-label="情感预置">
+                <button type="button" class="demo-btn" data-v="0.8" data-a="0.7">高兴</button>
+                <button type="button" class="demo-btn" data-v="-0.7" data-a="-0.6">悲伤</button>
+                <button type="button" class="demo-btn" data-v="-0.6" data-a="0.9">愤怒</button>
+                <button type="button" class="demo-btn" data-v="0" data-a="0">中性</button>
+            </div>
+            <div class="demo-controls">
+                <label for="demo-emo-v">效价 valence <span class="demo-output" id="demo-emo-v-out">0.8</span>
+                    <input type="range" id="demo-emo-v" min="-1" max="1" step="0.1" value="0.8">
+                </label>
+                <label for="demo-emo-a">唤醒 arousal <span class="demo-output" id="demo-emo-a-out">0.7</span>
+                    <input type="range" id="demo-emo-a" min="-1" max="1" step="0.1" value="0.7">
+                </label>
+            </div>
+            <div class="demo-stage">
+                <svg viewBox="0 0 760 260" role="img" aria-labelledby="demo-emo-svg-t">
+                    <title id="demo-emo-svg-t">效价-唤醒二维平面上情感点的位置</title>
+                    <rect width="760" height="260" rx="16" fill="#ffffff"/>
+                    <line x1="380" y1="30" x2="380" y2="230" stroke="#e2e8f0" stroke-width="1.5"/>
+                    <line x1="110" y1="130" x2="650" y2="130" stroke="#e2e8f0" stroke-width="1.5"/>
+                    <g font-size="12" fill="#94a3b8" text-anchor="middle">
+                        <text x="520" y="56">高兴（+效价 +唤醒）</text><text x="240" y="56">愤怒（−效价 +唤醒）</text>
+                        <text x="240" y="212">悲伤（−效价 −唤醒）</text><text x="520" y="212">平静（+效价 −唤醒）</text>
+                    </g>
+                    <text x="380" y="248" font-size="11" text-anchor="middle" fill="#64748b">效价 →　　唤醒 ↑（二维教学示意）</text>
+                    <circle id="demo-emo-pt" cx="580" cy="67" r="10" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/>
+                </svg>
+            </div>
+            <p class="demo-status" id="demo-emo-status" role="status" aria-live="polite">效价=0.80 · 唤醒=0.70 → 高兴象限</p>
+            <noscript><p class="demo-fallback">未启用 JavaScript 时：解耦情感控制把情感拆成效价、唤醒、速度、基频偏移等独立维度，可以分别调节而互不干扰。</p></noscript>
+        </section>
+
         <h2>韵律迁移</h2>
 
         <p>"韵律（Prosody）"是语音表达中比情感更基础、更微妙的一层。它包括三个方面：</p>
@@ -290,5 +325,23 @@ class EmotionalTTS(nn.Module):
     </main>
 </div>
 </div>
+<script>
+(function(){
+  var v=document.getElementById('demo-emo-v'), a=document.getElementById('demo-emo-a');
+  var vOut=document.getElementById('demo-emo-v-out'), aOut=document.getElementById('demo-emo-a-out');
+  var pt=document.getElementById('demo-emo-pt'), status=document.getElementById('demo-emo-status');
+  function quad(vv,aa){ if(Math.abs(vv)<0.2&&Math.abs(aa)<0.2) return '中性'; if(aa>=0) return vv>=0?'高兴':'愤怒'; return vv>=0?'平静':'悲伤'; }
+  function render(){
+    var vv=parseFloat(v.value), aa=parseFloat(a.value);
+    vOut.textContent=vv.toFixed(1); aOut.textContent=aa.toFixed(1);
+    pt.setAttribute('cx',(380+vv*250).toFixed(1)); pt.setAttribute('cy',(130-aa*90).toFixed(1));
+    status.textContent='效价='+vv.toFixed(2)+' · 唤醒='+aa.toFixed(2)+' → '+quad(vv,aa)+'象限';
+  }
+  [].slice.call(document.querySelectorAll('.demo-btn[data-v]')).forEach(function(b){
+    b.addEventListener('click',function(){ v.value=b.getAttribute('data-v'); a.value=b.getAttribute('data-a'); render(); });
+  });
+  v.addEventListener('input',render); a.addEventListener('input',render); render();
+})();
+</script>
 </body>
 </html>
