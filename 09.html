@@ -164,6 +164,33 @@ def location_sensitive_attention(query, keys, prev_attention, cum_attention):
             <strong>Attention机制类比：</strong>可以把注意力想象成一个人在朗读文本时的手指——手指从左向右移动，每读到一处就停留一会。普通注意力相当于"凭记忆看下面该读哪"，有时会退回读过的词或跳行；而位置敏感注意力相当于"手指一直在纸上从左向右移动"，每读完一个词就朝前移一点，很少出错。
         </div>
 
+        <section class="demo" aria-labelledby="demo-att-h">
+            <h3 id="demo-att-h">动手试：注意力对齐如何一步步前进</h3>
+            <p>下面用一个 8 字符输入（「今天天气真的很好」）示意解码时的注意力分布。拖动滑块逐步解码：<strong>位置敏感注意力</strong>（默认）的注视位置几乎单调前进；切到<strong>普通内容注意力</strong>，可以看到它偶尔“跳读”再回退。图示为<strong>教学示意</strong>：权重由构造的高斯窗口生成，并非实测对齐矩阵。</p>
+            <div class="demo-controls">
+                <label for="demo-att-t">解码步 t <span class="demo-output" id="demo-att-t-out">0</span>
+                    <input type="range" id="demo-att-t" min="0" max="8" step="1" value="0">
+                </label>
+                <button type="button" class="demo-btn" id="demo-att-mode" aria-pressed="false">切换：普通内容注意力</button>
+            </div>
+            <div class="demo-stage">
+                <svg viewBox="0 0 760 240" role="img" aria-labelledby="demo-att-svg-t">
+                    <title id="demo-att-svg-t">解码各步在输入字符上的注意力权重分布</title>
+                    <rect width="760" height="240" rx="16" fill="#ffffff"/>
+                    <line x1="46" y1="178" x2="748" y2="178" stroke="#cbd5e1" stroke-width="2"/>
+                    <text x="46" y="196" font-size="11" fill="#64748b">柱越高表示该解码步越关注此字符</text>
+                    <text x="380" y="26" text-anchor="middle" font-size="12" fill="#475569">每个解码步的注意力分布（教学示意，构造权重）</text>
+                    <g id="demo-att-bars"></g>
+                    <g font-size="15" text-anchor="middle" fill="#1e1b4b">
+                        <text x="97" y="214">今</text><text x="183" y="214">天</text><text x="269" y="214">天</text><text x="355" y="214">气</text>
+                        <text x="441" y="214">真</text><text x="527" y="214">的</text><text x="613" y="214">很</text><text x="699" y="214">好</text>
+                    </g>
+                </svg>
+            </div>
+            <p class="demo-status" id="demo-att-status" role="status" aria-live="polite">位置敏感注意力 · 解码步 t=0</p>
+            <noscript><p class="demo-fallback">未启用 JavaScript 时：位置敏感注意力会在每个解码步把上一步的注意力权重卷积成位置特征，使注视位置单调前进，从而减少漏字与重复。</p></noscript>
+        </section>
+
         <h2>Tacotron 2：全面进化</h2>
 
         <p>2017年12月，Google发布了Tacotron 2。它不是一个全新的架构，而是对Tacotron v1的全面优化，加上最重要的改进——<strong>用WaveNet声码器替代Griffin-Lim</strong>。</p>
@@ -277,5 +304,42 @@ def location_sensitive_attention(query, keys, prev_attention, cum_attention):
     </main>
 </div>
 </div>
+<script>
+(function(){
+  var chars=['今','天','天','气','真','的','很','好'];
+  var locC=[0,1,2,3,4,5,6,7,7], contC=[0,1,2,6,3,4,5,6,7];
+  var slider=document.getElementById('demo-att-t'), out=document.getElementById('demo-att-t-out');
+  var status=document.getElementById('demo-att-status'), btn=document.getElementById('demo-att-mode');
+  var bars=document.getElementById('demo-att-bars'), useContent=false;
+  var rects=chars.map(function(_,i){
+    var r=document.createElementNS('http://www.w3.org/2000/svg','rect');
+    r.setAttribute('x',60+i*86); r.setAttribute('width',74); r.setAttribute('rx',4);
+    r.setAttribute('fill','#7c3aed'); bars.appendChild(r); return r;
+  });
+  function weights(t){
+    var c=(useContent?contC:locC)[t], w=[], s=0;
+    for(var i=0;i<chars.length;i++){var v=Math.exp(-(i-c)*(i-c)/1.62); w.push(v); s+=v;}
+    return w.map(function(v){return v/s;});
+  }
+  function render(){
+    var t=parseInt(slider.value,10); out.textContent=t;
+    var w=weights(t), m=Math.max.apply(null,w);
+    w.forEach(function(v,i){
+      var h=Math.round(v/m*138);
+      rects[i].setAttribute('y',178-h); rects[i].setAttribute('height',h);
+      rects[i].setAttribute('opacity',v<0.02?0.15:0.9);
+    });
+    var p=w.indexOf(m);
+    status.textContent=(useContent?'普通内容注意力':'位置敏感注意力')+' · 解码步 t='+t+' → 注视第 '+(p+1)+' 个字符「'+chars[p]+'」，峰值权重 '+m.toFixed(2)+((useContent&&p!==locC[t])?'（偏离单调路径：注意跳读/回退）':'');
+  }
+  slider.addEventListener('input',render);
+  btn.addEventListener('click',function(){
+    useContent=!useContent; btn.setAttribute('aria-pressed',useContent?'true':'false');
+    btn.textContent=useContent?'切换：位置敏感注意力':'切换：普通内容注意力';
+    render();
+  });
+  render();
+})();
+</script>
 </body>
 </html>
