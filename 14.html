@@ -296,6 +296,31 @@ def ddim_sampling(model, shape, num_steps=50):
             <strong>踩坑实录：</strong>在一个智能客服TTS项目中，我们尝试部署一个基于扩散模型的TTS系统。扩散模型生成的语音在MOS评分上完胜了之前使用的FastSpeech 2 + HiFi-GAN方案（4.45 vs 4.20）。但在上线前的压测中发现了大问题：50步DDIM采样在V100上需要约80ms生成1秒语音，当并发请求达到100路时，GPU显存迅速见顶，延迟飙升到500ms以上。相比之下，HiFi-GAN生成1秒语音只需要6ms，同样100路并发毫无压力。最后我们不得不做了一套"混合架构"——对于常规请求使用FastSpeech 2 + HiFi-GAN（快但质量略低），对高优先级请求（如VIP用户的语音交互）使用扩散模型（慢但质量更高）。这个经历告诉我：<strong>学术界的"MOS最优"不等于工业界的"部署最优"</strong>，在真实产品中，质量和速度的取舍永远需要根据具体场景来定。
         </div>
 
+        <section class="demo" aria-labelledby="demo-diff-h">
+            <h3 id="demo-diff-h">动手试：采样步数越少，折线越“抄近路”</h3>
+            <p>扩散模型的反向采样本是一条连续的“去噪轨迹”（蓝线）。用 N 步离散采样，相当于用 N 段折线去逼近这条曲线（橙线）：步数越少，折线离曲线越远，离散化误差越大。拖动滑块改变步数，或用按钮取最大步数观察差距。这是<strong>数值近似的教学示意</strong>，不是 Grad-TTS 的实测质量曲线。</p>
+            <div class="demo-controls">
+                <label for="demo-diff-n">采样步数 N <span class="demo-output" id="demo-diff-n-out">8</span>
+                    <input type="range" id="demo-diff-n" min="2" max="24" step="1" value="8">
+                </label>
+                <button type="button" class="demo-btn" id="demo-diff-max">用最多步数 (N=24)</button>
+            </div>
+            <div class="demo-stage">
+                <svg viewBox="0 0 760 240" role="img" aria-labelledby="demo-diff-svg-t">
+                    <title id="demo-diff-svg-t">用折线逼近连续去噪轨迹的离散化误差示意</title>
+                    <rect width="760" height="240" rx="16" fill="#ffffff"/>
+                    <line x1="70" y1="204" x2="700" y2="204" stroke="#cbd5e1" stroke-width="2"/>
+                    <text x="380" y="232" text-anchor="middle" font-size="12" fill="#64748b">采样进程 t：噪声 → 数据</text>
+                    <polyline id="demo-diff-curve" fill="none" stroke="#2563eb" stroke-width="2.5" points="70,200 148,179 225,159 303,141 380,128 458,118 535,113 613,110 690,108"/>
+                    <polyline id="demo-diff-chord" fill="none" stroke="#ea580c" stroke-width="2.5" points="70,200 148,179 225,159 303,141 380,128 458,118 535,113 613,110 690,108"/>
+                    <circle cx="70" cy="200" r="5" fill="#94a3b8"/><text x="70" y="222" font-size="10" text-anchor="middle" fill="#64748b">噪声</text>
+                    <circle cx="690" cy="108" r="5" fill="#16a34a"/><text x="690" y="98" font-size="10" text-anchor="middle" fill="#166534">数据</text>
+                </svg>
+            </div>
+            <p class="demo-status" id="demo-diff-status" role="status" aria-live="polite">N=8 · 最大离散化偏差 ≈ 0.031</p>
+            <noscript><p class="demo-fallback">未启用 JavaScript 时：扩散采样用有限步数的折线近似连续去噪轨迹，步数越少，离散化误差越大——这正是 DDIM / 一致性模型等加速方法要权衡的核心。</p></noscript>
+        </section>
+
         <h2>扩散时代的TTS图景</h2>
 
         <p>到2024-2025年，扩散模型已经基本取代了之前的所有生成范式，成为TTS领域的主导技术。几乎所有2023年后发布的重要TTS系统都基于扩散模型或其变体：</p>
@@ -331,5 +356,27 @@ def ddim_sampling(model, shape, num_steps=50):
     </main>
 </div>
 </div>
+<script>
+(function(){
+  var s=document.getElementById('demo-diff-n'), out=document.getElementById('demo-diff-n-out');
+  var status=document.getElementById('demo-diff-status'), btn=document.getElementById('demo-diff-max');
+  var curve=document.getElementById('demo-diff-curve'), chord=document.getElementById('demo-diff-chord');
+  var X0=-1.5, X1=2.0, A=1.0;
+  function xv(t){ return X0+(X1-X0)*t+A*Math.sin(Math.PI*t); }
+  function P(t){ return (70+t*620).toFixed(1)+','+(200-(xv(t)-X0)/4.5*118).toFixed(1); }
+  function render(){
+    var n=parseInt(s.value,10), pts=[], i, maxDev=0;
+    for(i=0;i<=120;i++){ pts.push(P(i/120)); } curve.setAttribute('points',pts.join(' '));
+    pts=[];
+    for(i=0;i<=n;i++){ pts.push(P(i/n)); }
+    for(i=0;i<n;i++){ var a=i/n,b=(i+1)/n,mid=(a+b)/2; maxDev=Math.max(maxDev,Math.abs(xv(mid)-(xv(a)+xv(b))/2)); }
+    chord.setAttribute('points',pts.join(' '));
+    out.textContent=n; status.textContent='N='+n+' · 最大离散化偏差 ≈ '+maxDev.toFixed(3)+'（教学示意，构造曲线）';
+  }
+  s.addEventListener('input',render);
+  btn.addEventListener('click',function(){ s.value=24; render(); });
+  render();
+})();
+</script>
 </body>
 </html>
